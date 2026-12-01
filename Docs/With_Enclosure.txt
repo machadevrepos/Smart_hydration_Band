@@ -1,0 +1,312 @@
+00> *** Booting nRF Connect SDK v3.3.1-1d7a0b0e49b8 ***
+00> *** Using Zephyr OS v4.3.99-37e6c28576ee ***
+00> [00:00:00.011,352] <inf> fs_nvs: 12 Sectors of 4096 bytes
+00> [00:00:00.011,383] <inf> fs_nvs: alloc wra: 0, fb8
+00> [00:00:00.011,383] <inf> fs_nvs: data wra: 0, 30
+00> [00:00:00.017,639] <inf> data_log: Data log: boot 4, records 1-1 in flash
+00> [00:00:00.340,789] <inf> bt_sdc_hci_driver: SoftDevice Controller build revision:
+00>                                             fc 51 7a e9 58 2c 6f fb  6d 35 9f 17 3e 08 c8 c1 |.Qz.X,o. m5..>...
+00>                                             7b e9 5b 95                                      |{.[.
+00> [00:00:00.343,994] <inf> bt_hci_core: HW Platform: Nordic Semiconductor (0x0002)
+00> [00:00:00.344,024] <inf> bt_hci_core: HW Variant: nRF52x (0x0002)
+00> [00:00:00.344,055] <inf> bt_hci_core: Firmware: Standard Bluetooth controller (0x00) Version 252.31313 Build 1865177321
+00> [00:00:00.345,001] <inf> bt_hci_core: HCI transport: SDC
+00> [00:00:00.345,123] <inf> bt_hci_core: Identity: D5:46:4B:F4:4F:91 (random)
+00> [00:00:00.345,184] <inf> bt_hci_core: HCI: version 6.3 (0x11) revision 0x101f, manufacturer 0x0059
+00> [00:00:00.345,214] <inf> bt_hci_core: LMP: version 6.3 (0x11) subver 0x101f
+00>   BLE advertising as Umbra
+00>
+00> Smart Hydration Band, firmware 1.2.0
+00> built Dec  1 2026 09:54:06, SpO2 method: RF + pulse check
+00>
+00>   time    heart rate    steps   status
+00>   -----   ----------   ------   ----------------------------
+00>   last reset: power-on
+00>   SpO2: first check at 02:00 once worn, then every 30 min
+00>   time of day: not set, no quiet hours until the app sets it
+00>   Daily Mode, LED white, next reminder in 90:00
+00>   00:00   battery 100% (4155 mV = 100%, filtered 4155 mV)
+00>   00:01   --                0   no skin contact
+00>   00:02   --                0   measuring, ready in 11 s
+00>   00:03   --                0   measuring, ready in 10 s
+00>   00:04   --                0   measuring, ready in 9 s
+00>   00:05   --                0   measuring, ready in 8 s
+00>   00:06   --                0   measuring, ready in 7 s
+00>   00:07   --                0   measuring, ready in 6 s
+00>   00:08   --                0   measuring, ready in 5 s
+00>   00:09   --                0   measuring, ready in 4 s
+00>   00:10   --                0   measuring, ready in 3 s
+00>   00:10   battery 100% (4214 mV = 100%, filtered 4167 mV)
+00>   00:11   --                0   measuring, ready in 2 s
+00>   00:12   --                0   no clear pulse, keep still (10)
+00>   00:13   --                0   no clear pulse, keep still (11)
+00>   00:14   --                0   settling, keep still (13)
+00>   00:15   --                0   settling, keep still (23)
+00>   00:16   --                0   settling, keep still (0)
+00>   00:17   --                0   settling, keep still (0)
+00>   00:18   --                0   settling, keep still (25)
+00>   00:19   --                0   settling, keep still (21)
+00>   00:20   --                0   settling, keep still (22)
+00>   00:20   battery 100% (4113 mV = 95%, filtered 4164 mV)
+00>   00:21   --                0   settling, keep still (16)
+00>   00:22   --                0   no clear pulse, keep still (28)
+00>   00:23   --                0   no clear pulse, keep still (31)
+00>   00:24   --                0   no clear pulse, keep still (35)
+00>   00:25   --                0   no clear pulse, keep still (43)
+00>   00:26   --                0   no clear pulse, keep still (51)
+00>   00:27   --                0   no clear pulse, keep still (54)
+00>   00:28   --                0   no clear pulse, keep still (48)
+00>   00:29   --                0   no clear pulse, keep still (47)
+00>   00:30   --                0   no clear pulse, keep still (57)
+00>   BLE advertising as Umbra, slowly until a phone connects
+00>   BLE advertising as Umbra
+00>   00:30   battery 100% (4090 mV = 93%, filtered 4163 mV)
+00>   00:31    99 bpm           0   signal fair (69)
+00>   00:32    99 bpm           0   signal unsure (47), holding last value
+00>   00:33    99 bpm           0   signal unsure (25), holding last value
+00>   00:34    99 bpm           0   signal unsure (28), holding last value
+00>   00:35    99 bpm           0   signal unsure (31), holding last value
+00>   00:36    99 bpm           0   signal unsure (31), holding last value
+00>   00:37    99 bpm           0   signal unsure (33), holding last value
+00>   00:38    99 bpm           0   signal unsure (27), holding last value
+00>   00:39    99 bpm           0   signal unsure (29), holding last value
+00>   00:40   101 bpm           0   signal weak (64)
+00>   00:40   battery 100% (4067 mV = 90%, filtered 4153 mV)
+00>   00:41   101 bpm           0   signal unsure (29), holding last value
+00>   00:42   101 bpm           0   signal unsure (13), holding last value
+00>   00:43   101 bpm           0   signal unsure (9), holding last value
+00>   00:44   101 bpm           0   signal unsure (0), holding last value
+00>   00:45   101 bpm           0   signal unsure (39), holding last value
+00>   00:46   101 bpm           0   signal unsure (30), holding last value
+00>   00:47   101 bpm           0   signal unsure (26), holding last value
+00>   00:48   101 bpm           0   signal unsure (24), holding last value
+00>   00:49   101 bpm           0   signal unsure (33), holding last value
+00>   00:50   101 bpm           0   signal unsure (29), holding last value
+00>   00:50   battery 100% (4250 mV = 100%, filtered 4145 mV)
+00>   00:51   101 bpm           0   signal unsure (12), holding last value
+00>   00:52   101 bpm           0   signal unsure (8), holding last value
+00>   00:53   101 bpm           0   signal unsure (19), holding last value
+00>   00:54   101 bpm           0   signal unsure (25), holding last value
+00>   00:55   --                0   no clear pulse, keep still (37)
+00>   00:56   --                0   no clear pulse, keep still (36)
+00>   00:57   --                0   settling, keep still (34)
+00>   BLE connected
+00>   00:58   --                0   settling, keep still (42)
+00>   BLE command: time set, local 10:01 (UTC offset 300 min)
+00> [00:00:58.839,843] <inf> hrs: HRS notifications enabled
+00> [00:00:58.937,408] <inf> bas: BAS Notifications enabled
+00>   00:59   --                0   no clear pulse, keep still (42)
+00>   01:00   --                0   no clear pulse, keep still (36)
+00>   BLE log: sending 1 records from 1
+00>   BLE log: 1 records sent
+00>   01:00   battery 100% (4207 mV = 100%, filtered 4138 mV)
+00>   01:01   --                0   no clear pulse, keep still (27)
+00>   01:02   --                0   no clear pulse, keep still (25)
+00>   01:03   --                0   no clear pulse, keep still (29)
+00>   01:04   --                0   no clear pulse, keep still (27)
+00>   01:05   --                0   no clear pulse, keep still (24)
+00>   01:06   --                0   no clear pulse, keep still (37)
+00>   01:07   --                0   no clear pulse, keep still (46)
+00>   01:08   --                0   no clear pulse, keep still (54)
+00>   01:09   --                0   no clear pulse, keep still (55)
+00>   01:10   --                0   no clear pulse, keep still (51)
+00>   01:10   battery 100% (4162 mV = 100%, filtered 4143 mV)
+00>   01:11   102 bpm           0   signal fair (70)
+00>   01:12   102 bpm           0   signal fair (66)
+00>   01:13   100 bpm           0   signal weak (62)
+00>   01:14   100 bpm           0   signal fair (70)
+00>   01:15    99 bpm           0   signal weak (59)
+00>   01:16    99 bpm           0   signal weak (56)
+00>   01:17    99 bpm           0   signal unsure (48), holding last value
+00>   BLE command: measure SpO2
+00>   01:17   SpO2: starting
+00>   01:18    99 bpm           0   signal unsure (43), holding last value
+00>   01:19    99 bpm           0   signal unsure (24), holding last value
+00>   SpO2: measuring, keep still, red LED 28.2 mA (red level 119109, IR level 236283)
+00>   01:20    99 bpm           0   signal unsure (15), holding last value
+00>   01:20   battery 100% (4260 mV = 100%, filtered 4156 mV)
+00>   01:21    99 bpm           0   signal unsure (17), holding last value
+00>   01:22    99 bpm           0   signal unsure (16), holding last value
+00>   01:23    99 bpm           0   signal unsure (17), holding last value
+00>   01:24    99 bpm           0   signal unsure (28), holding last value
+00>   01:25    99 bpm           0   signal unsure (20), holding last value
+00>   SpO2 window 1: R 1.197 (RMS 1.439), PI red 81 ppm, IR 56 ppm, corr 83%, pulse 16, move 54 mg, DC red 118952 IR 236186, rejected: no clear pulse
+00>   01:26    99 bpm           0   signal unsure (22), holding last value
+00>   01:27    99 bpm           0   signal unsure (23), holding last value
+00>   01:28    99 bpm           0   signal unsure (43), holding last value
+00>   01:29    99 bpm           0   signal unsure (38), holding last value
+00>   SpO2 window 2: R 1.281 (RMS 1.412), PI red 171 ppm, IR 121 ppm, corr 90%, pulse 29, move 22 mg, DC red 119055 IR 236044, rejected: no clear pulse
+00>   01:30    99 bpm           0   signal unsure (32), holding last value
+00>   01:30   battery 100% (4380 mV = 100%, filtered 4175 mV)
+00>   01:31   --                0   no clear pulse, keep still (30)
+00>   01:32   --                0   no clear pulse, keep still (26)
+00>   SpO2 window 3: R 1.213 (RMS 1.489), PI red 81 ppm, IR 54 ppm, corr 81%, pulse 27, move 15 mg, DC red 119139 IR 235961, rejected: no clear pulse
+00>   01:33   --                0   settling, keep still (24)
+00>   01:34   --                0   settling, keep still (29)
+00>   01:35   --                0   settling, keep still (8)
+00>   01:36   --                0   settling, keep still (15)
+00>   SpO2 window 4: R 1.161 (RMS 1.367), PI red 53 ppm, IR 39 ppm, corr 84%, pulse 0, move 26 mg, DC red 119205 IR 235955, rejected: no clear pulse
+00>   01:37   --                0   settling, keep still (14)
+00>   01:38   --                0   no clear pulse, keep still (10)
+00>   01:39   --                0   no clear pulse, keep still (17)
+00>   01:40   --                0   no clear pulse, keep still (31)
+00>   SpO2 window 5: R 0.447 (RMS 0.768), PI red 23 ppm, IR 29 ppm, corr 58%, pulse 18, move 9 mg, DC red 119197 IR 235930, rejected: no clear pulse
+00>   SpO2 summary: 0 of 5 windows good (moved 0, no clear pulse 5, weak 0, red/IR differ 0)
+00>   01:40   SpO2 not measured: too much movement (R 0.000), retry in 300 s
+00>   01:40   battery 100% (4207 mV = 100%, filtered 4181 mV)
+00>   01:41   --                0   no clear pulse, keep still (37)
+00>   01:42   --                0   no clear pulse, keep still (31)
+00>   01:43   --                0   no clear pulse, keep still (15)
+00>   01:44   --                0   no clear pulse, keep still (53)
+00>   01:45   --                0   no clear pulse, keep still (57)
+00>   01:46   --                0   no clear pulse, keep still (8)
+00>   BLE command: measure SpO2
+00>   01:46   SpO2: starting
+00>   01:47   --                0   no clear pulse, keep still (21)
+00>   SpO2: measuring, keep still, red LED 28.2 mA (red level 120081, IR level 237343)
+00>   01:48   --                0   no clear pulse, keep still (26)
+00>   01:49   --                0   no clear pulse, keep still (16)
+00>   01:50   --                0   no clear pulse, keep still (25)
+00>   01:50   battery 100% (4254 mV = 100%, filtered 4196 mV)
+00>   01:51   --                0   no clear pulse, keep still (9)
+00>   01:52   --                0   no clear pulse, keep still (29)
+00>   01:53   --                0   no clear pulse, keep still (28)
+00>   SpO2 window 1: R 0.497 (RMS 0.744), PI red 465 ppm, IR 624 ppm, corr 66%, pulse 22, move 187 mg, DC red 128432 IR 245818, rejected: movement
+00>   01:54   --                0   no clear pulse, keep still (32)
+00>   01:55   --                0   settling, keep still (29)
+00>   01:56   --                0   settling, keep still (34)
+00>   01:57   --                0   settling, keep still (15)
+00>   SpO2 window 2: R 0.693 (RMS 0.878), PI red 44 ppm, IR 50 ppm, corr 78%, pulse 8, move 22 mg, DC red 129012 IR 246601, rejected: no clear pulse
+00>   01:58   --                0   settling, keep still (8)
+00>   01:59   --                0   settling, keep still (55)
+00>   02:00   --                0   settling, keep still (54)
+00>   02:00   battery 100% (4257 mV = 100%, filtered 4208 mV)
+00>   SpO2 window 3: R 0.366 (RMS 1.004), PI red 27 ppm, IR 27 ppm, corr 36%, pulse 0, move 15 mg, DC red 129010 IR 246274, rejected: no clear pulse
+00>   02:01   120 bpm           0   signal weak (61)
+00>   02:02   120 bpm           0   signal weak (56)
+00>   02:03   109 bpm           0   signal weak (60)
+00>   02:04   109 bpm           0   signal weak (51)
+00>   SpO2 window 4: R 0.396 (RMS 0.654), PI red 26 ppm, IR 40 ppm, corr 60%, pulse 54, move 13 mg, DC red 129056 IR 246016, rejected: no clear pulse
+00>   02:05   109 bpm           0   signal unsure (48), holding last value
+00>   02:06   109 bpm           0   signal weak (51)
+00>   02:07   109 bpm           0   signal weak (53)
+00>   02:08   107 bpm           0   signal weak (52)
+00>   SpO2 window 5: R 0.253 (RMS 0.848), PI red 21 ppm, IR 25 ppm, corr 29%, pulse 50, move 17 mg, DC red 129076 IR 246159, rejected: no clear pulse
+00>   SpO2 summary: 0 of 5 windows good (moved 1, no clear pulse 4, weak 0, red/IR differ 0)
+00>   02:08   SpO2 not measured: too much movement (R 0.000), retry in 300 s
+00>   02:09   106 bpm           0   signal weak (64)
+00>   02:10   103 bpm           0   signal fair (71)
+00>   02:10   battery 100% (4083 mV = 92%, filtered 4217 mV)
+00>   02:11   103 bpm           0   signal fair (75)
+00>   02:12   103 bpm           0   signal unsure (40), holding last value
+00>   02:13   103 bpm           0   signal unsure (35), holding last value
+00>   02:14   103 bpm           0   signal unsure (30), holding last value
+00>   02:15   103 bpm           0   signal unsure (28), holding last value
+00>   02:16   103 bpm           0   signal unsure (48), holding last value
+00>   02:17   103 bpm           0   signal unsure (10), holding last value
+00>   02:18   103 bpm           0   signal unsure (0), holding last value
+00>   02:19   103 bpm           0   signal unsure (4), holding last value
+00>   02:20   103 bpm           0   signal unsure (4), holding last value
+00>   02:20   battery 100% (4001 mV = 82%, filtered 4215 mV)
+00>   02:21   103 bpm           0   signal unsure (4), holding last value
+00>   02:22   103 bpm           0   signal unsure (28), holding last value
+00>   02:23   103 bpm           0   signal unsure (19), holding last value
+00>   02:24   103 bpm           0   signal unsure (20), holding last value
+00>   02:25   103 bpm           0   signal unsure (18), holding last value
+00>   02:26   --                0   settling, keep still (15)
+00>   02:27   --                0   settling, keep still (10)
+00>   02:28   --                0   settling, keep still (10)
+00>   BLE command: time set, local 10:03 (UTC offset 300 min)
+00>   02:29   --                0   no clear pulse, keep still (30)
+00>   02:30   --                0   no clear pulse, keep still (12)
+00>   02:30   battery 100% (4373 mV = 100%, filtered 4223 mV)
+00>   02:31   --                0   settling, keep still (15)
+00>   BLE command: measure SpO2
+00>   02:31   SpO2: starting
+00>   02:32   --                0   no clear pulse, keep still (19)
+00>   SpO2: measuring, keep still, red LED 28.2 mA (red level 121188, IR level 239807)
+00>   02:33   --                0   no clear pulse, keep still (22)
+00>   02:34   --                0   no clear pulse, keep still (21)
+00>   02:35   --                0   settling, keep still (16)
+00>   02:36   --                0   no clear pulse, keep still (20)
+00>   02:37   --                0   no clear pulse, keep still (18)
+00>   02:38   --                0   settling, keep still (28)
+00>   SpO2 window 1: R 0.940 (RMS 0.974), PI red 121 ppm, IR 124 ppm, corr 96%, pulse 9, move 57 mg, DC red 120906 IR 239482, rejected: no clear pulse
+00>   02:39   --                0   no clear pulse, keep still (16)
+00>   02:40   --                0   no clear pulse, keep still (19)
+00>   02:40   battery 100% (4195 mV = 100%, filtered 4217 mV)
+00>   02:41   --                0   no clear pulse, keep still (13)
+00>   SpO2 window 2: R 1.175 (RMS 1.182), PI red 218 ppm, IR 184 ppm, corr 99%, pulse 12, move 70 mg, DC red 120724 IR 239201, rejected: no clear pulse
+00>   02:42   --                0   no clear pulse, keep still (23)
+00>   02:43   --                0   no clear pulse, keep still (13)
+00>   02:44   --                0   no clear pulse, keep still (15)
+00>   02:45   --                0   no clear pulse, keep still (3)
+00>   SpO2 window 3: R 1.244 (RMS 1.267), PI red 142 ppm, IR 112 ppm, corr 98%, pulse 13, move 83 mg, DC red 120546 IR 239007, rejected: no clear pulse
+00>   02:46   --                0   no clear pulse, keep still (7)
+00>   02:47   --                0   no clear pulse, keep still (16)
+00>   02:48   --                0   settling, keep still (11)
+00>   02:49   --                0   no clear pulse, keep still (10)
+00>   SpO2 window 4: R 1.280 (RMS 1.319), PI red 95 ppm, IR 72 ppm, corr 97%, pulse 8, move 48 mg, DC red 120430 IR 238849, rejected: no clear pulse
+00>   02:50   --                0   no clear pulse, keep still (6)
+00>   02:50   battery 100% (4018 mV = 84%, filtered 4190 mV)
+00>   02:51   --                0   no clear pulse, keep still (16)
+00>   02:52   --                0   no clear pulse, keep still (12)
+00>   02:53   --                0   no clear pulse, keep still (26)
+00>   SpO2 window 5: R 1.232 (RMS 1.296), PI red 80 ppm, IR 62 ppm, corr 95%, pulse 15, move 55 mg, DC red 120285 IR 238692, rejected: no clear pulse
+00>   SpO2 summary: 0 of 5 windows good (moved 0, no clear pulse 5, weak 0, red/IR differ 0)
+00>   02:53   SpO2 not measured: too much movement (R 0.000), retry in 300 s
+00>   02:54   --                0   no clear pulse, keep still (39)
+00>   02:55   --                0   no clear pulse, keep still (38)
+00>   02:56   --                0   no clear pulse, keep still (24)
+00>   02:57   --                0   no clear pulse, keep still (30)
+00>   02:58   --                0   no clear pulse, keep still (36)
+00>   02:59   --                0   no clear pulse, keep still (38)
+00>   BLE command: measure SpO2
+00>   02:59   SpO2: starting
+00>   03:00   --                0   no clear pulse, keep still (19)
+00>   SpO2: measuring, keep still, red LED 28.2 mA (red level 119590, IR level 237469)
+00>   03:00   battery 100% (4232 mV = 100%, filtered 4191 mV)
+00>   03:01   --                0   no clear pulse, keep still (16)
+00>   03:02   --                0   no clear pulse, keep still (10)
+00>   03:03   --                0   no clear pulse, keep still (18)
+00>   03:04   --                0   no clear pulse, keep still (30)
+00>   03:05   --                0   no clear pulse, keep still (13)
+00>   SpO2 window 1: R 1.008 (RMS 1.057), PI red 106 ppm, IR 100 ppm, corr 95%, pulse 16, move 56 mg, DC red 119415 IR 237148, rejected: no clear pulse
+00>   03:06   --                0   settling, keep still (23)
+00>   03:07   --                0   settling, keep still (24)
+00>   03:08   --                0   no clear pulse, keep still (25)
+00>   03:09   --                0   no clear pulse, keep still (30)
+00>   SpO2 window 2: R 0.845 (RMS 0.884), PI red 85 ppm, IR 96 ppm, corr 95%, pulse 16, move 62 mg, DC red 119460 IR 237347, rejected: no clear pulse
+00>   03:10   --                0   no clear pulse, keep still (27)
+00>   03:10   battery 100% (4233 mV = 100%, filtered 4199 mV)
+00>   03:11   --                0   no clear pulse, keep still (26)
+00>   03:12   --                0   no clear pulse, keep still (46)
+00>   03:13   --                0   no clear pulse, keep still (51)
+00>   SpO2 window 3: R 0.900 (RMS 0.931), PI red 88 ppm, IR 94 ppm, corr 96%, pulse 39, move 58 mg, DC red 119757 IR 237832, rejected: no clear pulse
+00>   03:14   --                0   no clear pulse, keep still (49)
+00>   03:15   --                0   no clear pulse, keep still (51)
+00>   03:16   --                0   no clear pulse, keep still (51)
+00>   03:17   --                0   settling, keep still (33)
+00>   SpO2 window 4: R 0.884 (RMS 1.072), PI red 46 ppm, IR 43 ppm, corr 82%, pulse 33, move 53 mg, DC red 119858 IR 237841, rejected: no clear pulse
+00>   03:18   --                0   no clear pulse, keep still (39)
+00>   03:19   --                0   no clear pulse, keep still (40)
+00>   03:20   --                0   no clear pulse, keep still (35)
+00>   03:20   battery 100% (4174 mV = 100%, filtered 4199 mV)
+00>   03:21   --                0   no clear pulse, keep still (45)
+00>   SpO2 window 5: R 0.989 (RMS 1.155), PI red 54 ppm, IR 46 ppm, corr 85%, pulse 32, move 50 mg, DC red 119931 IR 238005, rejected: no clear pulse
+00>   SpO2 summary: 0 of 5 windows good (moved 0, no clear pulse 5, weak 0, red/IR differ 0)
+00>   03:21   SpO2 not measured: too much movement (R 0.000), retry in 300 s
+00>   03:22   --                0   no clear pulse, keep still (41)
+00>   03:23   --                0   no clear pulse, keep still (39)
+00>   03:24   --                0   no clear pulse, keep still (39)
+00>   03:25   --                0   no clear pulse, keep still (47)
+00>   03:26   --                0   no clear pulse, keep still (46)
+00>   03:27   --                0   no clear pulse, keep still (32)
+00>   03:28   --                0   settling, keep still (15)
+00>   03:29   --                0   settling, keep still (23)
+00>   03:30   --                0   no clear pulse, keep still (32)
+00>   03:30   battery 100% (4004 mV = 83%, filtered 4194 mV)
+00>   03:31   --                0   no clear pulse, keep still (43)
+00>   03:32   --                0   no clear pulse, keep still (38)
+00>   03:33   --                0   no clear pulse, keep still (36)
+(Connection lost)

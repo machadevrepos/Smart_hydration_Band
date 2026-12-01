@@ -1,0 +1,363 @@
+  00:37   --                0   settling, keep still (19)
+  00:38   --                0   no clear pulse, keep still (44)
+  00:39   --                0   no clear pulse, keep still (41)
+  00:40   --                0   no clear pulse, keep still (50)
+  00:40   battery 100% (4057 mV = 89%, filtered 4165 mV)
+  00:41   --                0   no clear pulse, keep still (40)
+  00:42   --                0   no clear pulse, keep still (43)
+  00:43   --                0   no clear pulse, keep still (54)
+  00:44   --                0   no clear pulse, keep still (60)
+  00:45    71 bpm           0   signal fair (73)
+  00:46    72 bpm           0   signal fair (76)
+  00:47    72 bpm           0   signal fair (74)
+  00:48    72 bpm           0   signal fair (76)
+  00:49    73 bpm           0   signal fair (74)
+  00:50    73 bpm           0   signal weak (62)
+  00:50   battery 100% (4002 mV = 82%, filtered 4152 mV)
+  00:51    74 bpm           0   signal weak (60)
+  00:52    75 bpm           0   signal weak (56)
+  00:53    76 bpm           0   signal weak (61)
+  00:54    76 bpm           0   signal weak (64)
+  00:55    76 bpm           0   signal fair (66)
+  00:56    76 bpm           0   signal weak (62)
+  00:57    76 bpm           0   signal fair (68)
+  00:58    76 bpm           0   signal fair (68)
+  00:59    76 bpm           0   signal fair (70)
+  01:00    76 bpm           0   signal fair (71)
+  01:00   battery 100% (4145 mV = 99%, filtered 4143 mV)
+  01:01    75 bpm           0   signal fair (65)
+  01:02    75 bpm           0   signal weak (55)
+  01:03    76 bpm           0   signal weak (53)
+  01:04    78 bpm           0   signal unsure (45), holding last value
+  01:05    78 bpm           0   signal unsure (47), holding last value
+  01:06    78 bpm           0   signal weak (52)
+  01:07    79 bpm           0   signal weak (54)
+  01:08    79 bpm           0   signal weak (59)
+  01:09    78 bpm           0   signal weak (55)
+  01:10    76 bpm           0   signal weak (57)
+  01:10   battery 100% (4064 mV = 90%, filtered 4127 mV)
+  01:11    77 bpm           0   signal weak (58)
+  01:12    76 bpm           0   signal weak (50)
+  01:13    76 bpm           0   signal weak (52)
+  01:14    75 bpm           0   signal weak (52)
+  BLE command: time set, local 10:47 (UTC offset 300 min)
+  01:15    75 bpm           0   signal unsure (50), holding last value
+  01:16    75 bpm           0   signal weak (57)
+  01:17    75 bpm           0   signal weak (54)
+  01:18    74 bpm           0   signal weak (55)
+  01:19    74 bpm           0   signal weak (63)
+  01:20    74 bpm           0   signal fair (67)
+  01:20   battery 100% (4083 mV = 92%, filtered 4114 mV)
+  BLE command: measure SpO2
+  01:20   SpO2: starting
+  01:21    74 bpm           0   signal fair (69)
+  01:22    74 bpm           0   signal fair (67)
+  SpO2: measuring, keep still, red LED 25.2 mA (red level 120404, IR level 200596)
+  01:23    76 bpm           0   signal fair (66)
+  01:24    77 bpm           0   signal fair (66)
+  01:25    78 bpm           0   signal weak (61)
+  01:26    78 bpm           0   signal weak (59)
+  01:27    79 bpm           0   signal weak (58)
+  01:28    79 bpm           0   signal weak (55)
+  SpO2 window 1: R 0.478 (RMS 0.490), PI red 56 ppm, IR 114 ppm, corr 97%, pulse 58, move 13 mg, DC red 120379 IR 200591, good, pulse-locked
+    at the heart rate: R 0.485, IR 74 ppm, 20 x the noise, red/IR 99%
+  01:29    79 bpm           0   signal unsure (48), holding last value
+  01:30    79 bpm           0   signal weak (50)
+  01:30   battery 100% (4009 mV = 83%, filtered 4104 mV)
+  01:31    76 bpm           0   signal weak (52)
+  01:32    74 bpm           0   signal weak (64)
+  SpO2 window 2: R 0.469 (RMS 0.493), PI red 51 ppm, IR 104 ppm, corr 95%, pulse 53, move 17 mg, DC red 120380 IR 200597, good, pulse-locked
+    at the heart rate: R 0.527, IR 63 ppm, 6 x the noise, red/IR 97%
+  01:33    74 bpm           0   signal weak (59)
+  01:34    74 bpm           0   signal weak (50)
+  01:35    74 bpm           0   signal unsure (49), holding last value
+  01:36    74 bpm           0   signal unsure (50), holding last value
+  SpO2 window 3: R 0.606 (RMS 0.669), PI red 85 ppm, IR 127 ppm, corr 90%, pulse 52, move 23 mg, DC red 120377 IR 200610, rejected: pulse too small
+    at the heart rate: R 0.599, IR 60 ppm, 2 x the noise, red/IR 99%
+  01:37    73 bpm           0   weak signal, 16 s estimate (43)
+  01:38    71 bpm           0   weak signal, 16 s estimate (38)
+  01:39    71 bpm           0   signal unsure (44), holding last value
+  01:40    71 bpm           0   signal unsure (45), holding last value
+  SpO2 window 4: R 0.480 (RMS 0.498), PI red 51 ppm, IR 103 ppm, corr 96%, pulse 42, move 18 mg, DC red 120388 IR 200815, rejected: pulse too small
+    at the heart rate: R 0.516, IR 61 ppm, 2 x the noise, red/IR 99%
+  01:40   battery 100% (4358 mV = 100%, filtered 4100 mV)
+  01:41    71 bpm           0   signal unsure (40), holding last value
+  01:42    71 bpm           0   signal unsure (43), holding last value
+  01:43    71 bpm           0   signal unsure (42), holding last value
+  SpO2 window 5: R 0.448 (RMS 0.467), PI red 65 ppm, IR 139 ppm, corr 95%, pulse 41, move 20 mg, DC red 120409 IR 200911, rejected: pulse too small
+    at the heart rate: R 0.522, IR 72 ppm, 2 x the noise, red/IR 98%
+  01:44    71 bpm           0   signal unsure (39), holding last value
+  01:45    71 bpm           0   signal unsure (36), holding last value
+  01:46    71 bpm           0   signal unsure (40), holding last value
+  01:47    71 bpm           0   signal unsure (43), holding last value
+  SpO2 window 6: R 0.483 (RMS 0.497), PI red 44 ppm, IR 89 ppm, corr 97%, pulse 39, move 14 mg, DC red 120310 IR 200670, good, pulse-locked
+    at the heart rate: R 0.523, IR 57 ppm, 37 x the noise, red/IR 99%
+  01:48    71 bpm           0   signal unsure (43), holding last value
+  01:49    71 bpm           0   signal unsure (41), holding last value
+  01:50    71 bpm           0   signal weak (55)
+  01:50   battery 99% (4078 mV = 92%, filtered 4096 mV)
+  01:51    76 bpm           0   signal weak (51)
+  SpO2 window 7: R 0.546 (RMS 0.558), PI red 49 ppm, IR 88 ppm, corr 97%, pulse 47, move 13 mg, DC red 120251 IR 200498, good, pulse-locked
+    at the heart rate: R 0.557, IR 53 ppm, 7 x the noise, red/IR 99%
+  01:52    77 bpm           0   signal weak (56)
+  01:53    77 bpm           0   signal weak (55)
+  01:54    77 bpm           0   signal weak (51)
+  01:55    77 bpm           0   signal weak (53)
+  SpO2 window 8: R 0.546 (RMS 0.579), PI red 45 ppm, IR 78 ppm, corr 94%, pulse 53, move 15 mg, DC red 120302 IR 200530, good, pulse-locked
+    at the heart rate: R 0.607, IR 57 ppm, 45 x the noise, red/IR 98%
+  01:56    76 bpm           0   signal weak (63)
+  01:57    75 bpm           0   signal fair (72)
+  01:58    75 bpm           0   signal fair (69)
+  01:59    77 bpm           0   signal fair (68)
+  SpO2 window 9: R 0.548 (RMS 0.569), PI red 63 ppm, IR 110 ppm, corr 96%, pulse 68, move 29 mg, DC red 120408 IR 200736, good
+    at the heart rate: R 0.655, IR 67 ppm, 9 x the noise, red/IR 97%
+  SpO2 summary: 6 of 9 windows good, 6 pooled at the heart rate, R 0.556 (median 0.537, spread 23%), corr 98%
+  01:59   SpO2 94% (quality 65, R 0.557)
+  02:00    78 bpm           0   signal weak (60)
+  02:00   battery 99% (4103 mV = 94%, filtered 4093 mV)
+  02:01    78 bpm           0   signal unsure (49), holding last value
+  02:02    78 bpm           0   signal unsure (44), holding last value
+  BLE command: time set, local 10:48 (UTC offset 300 min)
+  02:03    78 bpm           0   weak signal, 16 s estimate (30)
+  02:04    78 bpm           0   weak signal, 16 s estimate (25)
+  02:05    79 bpm           0   weak signal, 16 s estimate (40)
+  02:06    79 bpm           0   weak signal, 16 s estimate (24)
+  02:07    79 bpm           0   signal unsure (19), holding last value
+  02:08    79 bpm           0   signal unsure (29), holding last value
+  02:09    79 bpm           0   signal unsure (44), holding last value
+  BLE command: measure SpO2
+  02:09   SpO2: starting
+  02:10    79 bpm           0   signal weak (51)
+  02:10   battery 99% (4002 mV = 82%, filtered 4090 mV)
+  02:11    79 bpm           0   signal unsure (46), holding last value
+  SpO2: measuring, keep still, red LED 25.2 mA (red level 120602, IR level 201280)
+  02:12    79 bpm           0   signal unsure (33), holding last value
+  02:13    79 bpm           0   signal unsure (29), holding last value
+  02:14    79 bpm           0   signal unsure (30), holding last value
+  02:15    76 bpm           0   weak signal, 16 s estimate (24)
+  02:16    75 bpm           0   weak signal, 16 s estimate (19)
+  SpO2 window 1: R 0.428 (RMS 0.445), PI red 46 ppm, IR 103 ppm, corr 96%, pulse 24, move 12 mg, DC red 120460 IR 200997, good, pulse-locked
+    at the heart rate: R 0.368, IR 80 ppm, 38 x the noise, red/IR 99%
+  02:17    75 bpm           0   weak signal, 16 s estimate (25)
+  02:18    75 bpm           0   weak signal, 16 s estimate (33)
+  02:19    74 bpm           0   weak signal, 16 s estimate (48)
+  02:20    76 bpm           0   signal weak (56)
+  SpO2 window 2: R 0.568 (RMS 0.610), PI red 41 ppm, IR 67 ppm, corr 93%, pulse 44, move 12 mg, DC red 120369 IR 200645, good, pulse-locked
+    at the heart rate: R 0.530, IR 41 ppm, 94 x the noise, red/IR 99%
+  02:20   battery 99% (4011 mV = 83%, filtered 4088 mV)
+  02:21    78 bpm           0   signal weak (52)
+  02:22    78 bpm           0   signal weak (61)
+  02:23    78 bpm           0   signal unsure (46), holding last value
+  02:24    78 bpm           0   signal unsure (35), holding last value
+  SpO2 window 3: R 0.517 (RMS 0.534), PI red 48 ppm, IR 91 ppm, corr 96%, pulse 50, move 12 mg, DC red 120392 IR 200644, good, pulse-locked
+    at the heart rate: R 0.555, IR 66 ppm, 6 x the noise, red/IR 99%
+  02:25    78 bpm           0   weak signal, 16 s estimate (38)
+  02:26    74 bpm           0   weak signal, 16 s estimate (34)
+  02:27    73 bpm           0   weak signal, 16 s estimate (40)
+  02:28    73 bpm           0   signal unsure (45), holding last value
+  SpO2 window 4: R 0.524 (RMS 0.541), PI red 59 ppm, IR 110 ppm, corr 96%, pulse 38, move 15 mg, DC red 120398 IR 200632, rejected: pulse too small
+    at the heart rate: R 0.524, IR 67 ppm, 3 x the noise, red/IR 98%
+  02:29    73 bpm           0   signal weak (60)
+  02:30    73 bpm           0   signal fair (68)
+  02:30   battery 99% (4218 mV = 100%, filtered 4086 mV)
+  02:31    73 bpm           0   signal fair (65)
+  SpO2 window 5: R 0.498 (RMS 0.514), PI red 50 ppm, IR 99 ppm, corr 96%, pulse 62, move 18 mg, DC red 120455 IR 200678, good, pulse-locked
+    at the heart rate: R 0.512, IR 70 ppm, 6 x the noise, red/IR 98%
+  02:32    73 bpm           0   signal weak (64)
+  02:33    73 bpm           0   signal weak (64)
+  02:34    74 bpm           0   signal weak (64)
+  02:35    74 bpm           0   signal weak (62)
+  SpO2 window 6: R 0.485 (RMS 0.513), PI red 47 ppm, IR 91 ppm, corr 94%, pulse 62, move 14 mg, DC red 120480 IR 200617, good, pulse-locked
+    at the heart rate: R 0.519, IR 59 ppm, 15 x the noise, red/IR 98%
+  02:36    74 bpm           0   signal weak (58)
+  02:37    74 bpm           0   signal unsure (37), holding last value
+  02:38    74 bpm           0   weak signal, 16 s estimate (44)
+  02:39    74 bpm           0   weak signal, 16 s estimate (37)
+  SpO2 window 7: R 0.348 (RMS 0.419), PI red 59 ppm, IR 142 ppm, corr 83%, pulse 40, move 18 mg, DC red 120486 IR 200608, rejected: pulse too small
+    at the heart rate: R 0.422, IR 31 ppm, 0 x the noise, red/IR 81%
+  02:40    74 bpm           0   weak signal, 16 s estimate (30)
+  02:40   battery 99% (4015 mV = 84%, filtered 4072 mV)
+  02:41    74 bpm           0   weak signal, 16 s estimate (29)
+  BLE command: time set, local 10:49 (UTC offset 300 min)
+  02:42    74 bpm           0   signal unsure (20), holding last value
+  02:43    74 bpm           0   signal unsure (26), holding last value
+  SpO2 window 8: R 0.461 (RMS 0.473), PI red 58 ppm, IR 122 ppm, corr 97%, pulse 27, move 14 mg, DC red 120516 IR 200658, good, pulse-locked
+    at the heart rate: R 0.497, IR 88 ppm, 18 x the noise, red/IR 99%
+  SpO2 summary: 6 of 8 windows good, 6 pooled at the heart rate, R 0.484 (median 0.516, spread 36%), corr 98%
+  02:43   SpO2 96% (quality 74, R 0.485)
+  02:44    74 bpm           0   signal unsure (30), holding last value
+  02:45    74 bpm           0   signal unsure (34), holding last value
+  02:46    74 bpm           0   signal unsure (47), holding last value
+  02:47    73 bpm           0   signal weak (59)
+  02:48    71 bpm           0   signal fair (65)
+  02:49    70 bpm           0   signal weak (63)
+  02:50    70 bpm           0   signal weak (53)
+  02:50   battery 98% (4099 mV = 94%, filtered 4060 mV)
+  02:51    71 bpm           0   signal weak (52)
+  02:52    72 bpm           0   signal weak (52)
+  02:53    72 bpm           0   signal weak (53)
+  02:54    73 bpm           0   signal weak (52)
+  02:55    73 bpm           0   signal unsure (47), holding last value
+  02:56    73 bpm           0   signal unsure (40), holding last value
+  BLE command: measure SpO2
+  02:56   SpO2: starting
+  02:57    73 bpm           0   signal unsure (43), holding last value
+  02:58    73 bpm           0   signal unsure (29), holding last value
+  SpO2: measuring, keep still, red LED 25.2 mA (red level 120704, IR level 200987)
+  02:59    75 bpm           0   weak signal, 16 s estimate (24)
+  03:00    75 bpm           0   weak signal, 16 s estimate (25)
+  03:00   battery 98% (4124 mV = 97%, filtered 4068 mV)
+  03:01    75 bpm           0   signal unsure (22), holding last value
+  03:02    75 bpm           0   signal unsure (26), holding last value
+  03:03    75 bpm           0   signal unsure (18), holding last value
+  SpO2 window 1: R 0.417 (RMS 0.459), PI red 45 ppm, IR 98 ppm, corr 90%, pulse 22, move 54 mg, DC red 120617 IR 200823, good, pulse-locked
+    at the heart rate: R 0.387, IR 61 ppm, 21 x the noise, red/IR 99%
+  03:04    75 bpm           0   signal unsure (30), holding last value
+  03:05    75 bpm           0   signal weak (58)
+  03:06    72 bpm           0   signal weak (58)
+  03:07    71 bpm           0   signal fair (69)
+  SpO2 window 2: R 0.440 (RMS 0.461), PI red 54 ppm, IR 117 ppm, corr 95%, pulse 54, move 14 mg, DC red 120594 IR 200651, good, pulse-locked
+    at the heart rate: R 0.448, IR 89 ppm, 13 x the noise, red/IR 99%
+  03:08    72 bpm           0   signal fair (68)
+  03:09    72 bpm           0   signal fair (70)
+  03:10    73 bpm           0   signal good (81)
+  03:10   battery 98% (4103 mV = 94%, filtered 4075 mV)
+  03:11    74 bpm           0   signal good (82)
+  SpO2 window 3: R 0.447 (RMS 0.471), PI red 48 ppm, IR 103 ppm, corr 95%, pulse 75, move 24 mg, DC red 120582 IR 200555, good
+    at the heart rate: R 0.441, IR 72 ppm, 29 x the noise, red/IR 97%
+  03:12    74 bpm           0   signal fair (79)
+  03:13    74 bpm           0   signal fair (76)
+  03:14    74 bpm           0   signal fair (68)
+  03:15    74 bpm           0   signal fair (69)
+  SpO2 window 4: R 0.000 (RMS 61.893), PI red 6776 ppm, IR 109 ppm, corr 0%, pulse 72, move 17 mg, DC red 120797 IR 200456, rejected: red and IR differ
+    at the heart rate: R 0.000, IR 75 ppm, 22 x the noise, red/IR 0%
+  03:16    74 bpm           0   signal unsure (39), holding last value
+  03:17    74 bpm           0   signal unsure (28), holding last value
+  03:18    75 bpm           0   weak signal, 16 s estimate (29)
+  SpO2 window 5: R 0.517 (RMS 0.587), PI red 57 ppm, IR 98 ppm, corr 88%, pulse 37, move 38 mg, DC red 120472 IR 200032, good, pulse-locked
+    at the heart rate: R 0.597, IR 72 ppm, 15 x the noise, red/IR 99%
+  03:19    75 bpm           0   weak signal, 16 s estimate (32)
+  03:20    75 bpm           0   signal unsure (24), holding last value
+  03:20   battery 98% (4104 mV = 94%, filtered 4081 mV)
+  03:21    75 bpm           0   signal unsure (19), holding last value
+  03:22    75 bpm           0   signal unsure (28), holding last value
+  SpO2 window 6: R 0.446 (RMS 0.475), PI red 69 ppm, IR 145 ppm, corr 93%, pulse 25, move 21 mg, DC red 120542 IR 200520, rejected: pulse too small
+    at the heart rate: R 0.520, IR 30 ppm, 1 x the noise, red/IR 81%
+  03:23    75 bpm           0   signal unsure (26), holding last value
+  03:24    75 bpm           0   signal unsure (30), holding last value
+  03:25    75 bpm           0   signal unsure (28), holding last value
+  03:26    75 bpm           0   signal unsure (27), holding last value
+  SpO2 window 7: R 0.307 (RMS 0.379), PI red 37 ppm, IR 99 ppm, corr 80%, pulse 27, move 33 mg, DC red 120761 IR 201328, rejected: pulse too small
+    at the heart rate: R 0.334, IR 42 ppm, 3 x the noise, red/IR 90%
+  03:27    75 bpm           0   signal unsure (29), holding last value
+  03:28    75 bpm           0   signal unsure (36), holding last value
+  03:29    75 bpm           0   signal unsure (36), holding last value
+  BLE command: time set, local 10:50 (UTC offset 300 min)
+  03:30    75 bpm           0   signal unsure (27), holding last value
+  SpO2 window 8: R 0.920 (RMS 0.925), PI red 6484 ppm, IR 7005 ppm, corr 99%, pulse 32, move 143 mg, DC red 118623 IR 197510, rejected: movement
+    at the heart rate: R 0.978, IR 1779 ppm, 0 x the noise, red/IR 98%
+  03:30   battery 98% (4156 mV = 100%, filtered 4085 mV)
+  03:31    75 bpm           0   signal unsure (26), holding last value
+  03:32    75 bpm           0   signal unsure (23), holding last value
+  03:33    75 bpm           0   signal unsure (12), holding last value
+  03:34    75 bpm           0   signal unsure (4), holding last value
+  SpO2 window 9: R 0.969 (RMS 0.972), PI red 32591 ppm, IR 33506 ppm, corr 99%, pulse 16, move 237 mg, DC red 98162 IR 164850, rejected: movement
+    at the heart rate: R 0.938, IR 13067 ppm, 0 x the noise, red/IR 99%
+  03:34   IR LED 33.2 mA (IR level 109316), heart rate restarts
+  03:34   SpO2 not measured: sensor unavailable (R 0.000), retry in 300 s
+  03:35   --                0   measuring, ready in 11 s
+  03:36   --                0   measuring, ready in 10 s
+  03:37   --                0   measuring, ready in 9 s
+  03:38   --                0   measuring, ready in 8 s
+  03:39   --                0   measuring, ready in 7 s
+  03:40   --                0   measuring, ready in 6 s
+  BLE command: measure SpO2
+  03:40   SpO2: starting
+  03:40   battery 98% (4362 mV = 100%, filtered 4093 mV)
+  03:41   --                0   measuring, ready in 5 s
+  SpO2: measuring, keep still, red LED 25.2 mA (red level 117749, IR level 229367)
+  03:42   --                0   measuring, ready in 4 s
+  03:43   --                0   measuring, ready in 3 s
+  03:44   --                0   measuring, ready in 2 s
+  03:45   --                0   measuring, ready in 1 s
+  03:46   --                0   settling, keep still (18)
+  03:47   --                0   no clear pulse, keep still (17)
+  SpO2 window 1: R 0.757 (RMS 1.036), PI red 67 ppm, IR 65 ppm, corr 73%, pulse 2, move 29 mg, DC red 117307 IR 227895, rejected: pulse too small
+  03:48   --                0   no clear pulse, keep still (20)
+  03:49   --                0   no clear pulse, keep still (31)
+  03:50   --                0   no clear pulse, keep still (37)
+  03:50   battery 97% (4176 mV = 100%, filtered 4106 mV)
+  03:51   --                0   no clear pulse, keep still (44)
+  SpO2 window 2: R 0.644 (RMS 0.698), PI red 103 ppm, IR 148 ppm, corr 92%, pulse 29, move 34 mg, DC red 117317 IR 227786, rejected: pulse too small
+  03:52    79 bpm           0   signal fair (66)
+  03:53    79 bpm           0   signal unsure (37), holding last value
+  03:54    79 bpm           0   signal unsure (35), holding last value
+  03:55    79 bpm           0   signal unsure (39), holding last value
+  SpO2 window 3: R 0.530 (RMS 0.652), PI red 91 ppm, IR 139 ppm, corr 81%, pulse 45, move 20 mg, DC red 117435 IR 227907, rejected: pulse too small
+  03:56    79 bpm           0   weak signal, 16 s estimate (36)
+  03:57    76 bpm           0   weak signal, 16 s estimate (30)
+  03:58    76 bpm           0   signal unsure (38), holding last value
+  SpO2 window 4: R 0.567 (RMS 0.700), PI red 67 ppm, IR 96 ppm, corr 81%, pulse 36, move 24 mg, DC red 117418 IR 227911, good, pulse-locked
+    at the heart rate: R 0.487, IR 57 ppm, 9 x the noise, red/IR 94%
+  03:59    76 bpm           0   signal unsure (44), holding last value
+  04:00    76 bpm           0   signal unsure (35), holding last value
+  04:00   battery 97% (4197 mV = 100%, filtered 4120 mV)
+  04:01    76 bpm           0   signal unsure (43), holding last value
+  04:02    76 bpm           0   signal unsure (41), holding last value
+  SpO2 window 5: R 0.519 (RMS 0.962), PI red 80 ppm, IR 83 ppm, corr 54%, pulse 40, move 26 mg, DC red 117410 IR 227961, rejected: pulse too small
+    at the heart rate: R 0.264, IR 48 ppm, 3 x the noise, red/IR 37%
+  SpO2 summary: 1 of 5 windows good (moved 0, no clear pulse 0, pulse too small 4, weak 0, red/IR differ 0)
+  04:02   SpO2 not measured: pulse too weak (R 0.488), retry in 300 s
+  04:03    76 bpm           0   signal unsure (38), holding last value
+  04:04    76 bpm           0   weak signal, 16 s estimate (37)
+  04:05    83 bpm           0   weak signal, 16 s estimate (20)
+  04:06    82 bpm           0   weak signal, 16 s estimate (24)
+  04:07    82 bpm           0   signal unsure (31), holding last value
+  04:08    82 bpm           0   signal unsure (31), holding last value
+  04:09    82 bpm           0   signal unsure (30), holding last value
+  04:10    82 bpm           0   signal unsure (26), holding last value
+  04:10   battery 97% (4016 mV = 84%, filtered 4131 mV)
+  04:11    82 bpm           0   signal unsure (31), holding last value
+  04:12    82 bpm           0   signal unsure (39), holding last value
+  04:13    82 bpm           0   signal unsure (33), holding last value
+  04:14    82 bpm           0   signal unsure (40), holding last value
+  04:15    82 bpm           0   signal unsure (47), holding last value
+  04:16    82 bpm           0   signal weak (56)
+  04:17    72 bpm           0   signal weak (61)
+  04:18    72 bpm           0   signal weak (62)
+  04:19    72 bpm           0   signal weak (62)
+  04:20    72 bpm           0   signal weak (62)
+  04:20   battery 97% (4344 mV = 100%, filtered 4144 mV)
+  04:21    72 bpm           0   signal unsure (50), holding last value
+  04:22    72 bpm           0   signal unsure (45), holding last value
+  04:23    74 bpm           0   signal weak (51)
+  04:24    79 bpm           0   signal weak (56)
+  04:25    79 bpm           0   signal weak (56)
+  04:26    79 bpm           0   signal unsure (46), holding last value
+  04:27    79 bpm           0   signal unsure (41), holding last value
+  04:28    79 bpm           0   signal unsure (42), holding last value
+  04:29    79 bpm           0   signal unsure (44), holding last value
+  04:30    77 bpm           0   weak signal, 16 s estimate (34)
+  04:30   battery 97% (4173 mV = 100%, filtered 4151 mV)
+  04:31    76 bpm           0   weak signal, 16 s estimate (28)
+  04:32    76 bpm           0   weak signal, 16 s estimate (26)
+  04:33    76 bpm           0   weak signal, 16 s estimate (25)
+  04:34    77 bpm           0   weak signal, 16 s estimate (29)
+  04:35    77 bpm           0   weak signal, 16 s estimate (25)
+  04:36    77 bpm           0   signal unsure (28), holding last value
+  04:37    77 bpm           0   signal unsure (33), holding last value
+  04:38    77 bpm           0   signal unsure (36), holding last value
+  04:39    77 bpm           0   signal unsure (21), holding last value
+  04:40    77 bpm           0   signal unsure (20), holding last value
+  04:40   battery 97% (4034 mV = 86%, filtered 4155 mV)
+  04:41    77 bpm           0   signal unsure (19), holding last value
+  04:42    77 bpm           0   signal unsure (17), holding last value
+  04:43    77 bpm           0   signal unsure (27), holding last value
+  04:44    77 bpm           0   signal unsure (23), holding last value
+  04:45    77 bpm           0   signal unsure (23), holding last value
+  04:46    77 bpm           0   signal unsure (22), holding last value
+  04:47    77 bpm           0   signal unsure (34), holding last value
+  04:48    77 bpm           0   signal unsure (24), holding last value
+  04:49    77 bpm           0   signal unsure (17), holding last value
+  04:50   --                0   no clear pulse, keep still (22)
+  04:50   battery 97% (4141 mV = 99%, filtered 4152 mV)

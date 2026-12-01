@@ -1,0 +1,248 @@
+[00:00:00.500,793] <err> MAX30101: Could not get Part ID
+*** Booting nRF Connect SDK v3.3.1-1d7a0b0e49b8 ***
+*** Using Zephyr OS v4.3.99-37e6c28576ee ***
+[00:00:00.501,037] <err> max30101: MAX30101 device not ready (check wiring, I2C address and supply)
+[00:00:00.501,037] <err> main: MAX30101 unavailable, no heart rate (-19)
+[00:00:00.508,300] <inf> fs_nvs: 12 Sectors of 4096 bytes
+[00:00:00.508,300] <inf> fs_nvs: alloc wra: 0, fc8
+[00:00:00.508,300] <inf> fs_nvs: data wra: 0, 18
+[00:00:00.514,465] <inf> data_log: Data log: boot 3, records 1-0 in flash
+[00:00:00.835,784] <inf> bt_sdc_hci_driver: SoftDevice Controller build revision: 
+                                            fc 51 7a e9 58 2c 6f fb  6d 35 9f 17 3e 08 c8 c1 |.Qz.X,o. m5..>...
+                                            7b e9 5b 95                                      |{.[.             
+[00:00:00.839,019] <inf> bt_hci_core: HW Platform: Nordic Semiconductor (0x0002)
+[00:00:00.839,050] <inf> bt_hci_core: HW Variant: nRF52x (0x0002)
+[00:00:00.839,080] <inf> bt_hci_core: Firmware: Standard Bluetooth controller (0x00) Version 252.31313 Build 1865177321
+[00:00:00.839,996] <inf> bt_hci_core: HCI transport: SDC
+[00:00:00.840,148] <inf> bt_hci_core: Identity: D5:46:4B:F4:4F:91 (random)
+[00:00:00.840,179] <inf> bt_hci_core: HCI: version 6.3 (0x11) revision 0x101f, manufacturer 0x0059
+[00:00:00.840,209] <inf> bt_hci_core: LMP: version 6.3 (0x11) subver 0x101f
+
+Smart Hydration Band, firmware 1.2.0
+built Dec  1 2026 10:27:23, SpO2 method: RF + pulse check
+
+  time    heart rate    steps   status
+  -----   ----------   ------   ----------------------------
+  last reset: power-on
+  SpO2: first check at 02:00 once worn, then every 30 min
+  time of day: not set, no quiet hours until the app sets it
+  Daily Mode, LED white, next reminder in 90:00
+  00:00   battery 100% (4179 mV = 100%, filtered 4179 mV)
+  BLE advertising as Umbra
+  00:01   --                0   heart-rate sensor unavailable
+*** Booting nRF Connect SDK v3.3.1-1d7a0b0e49b8 ***
+*** Using Zephyr OS v4.3.99-37e6c28576ee ***
+[00:00:00.012,451] <inf> fs_nvs: 12 Sectors of 4096 bytes
+[00:00:00.012,481] <inf> fs_nvs: alloc wra: 0, fe8
+[00:00:00.012,481] <inf> fs_nvs: data wra: 0, 0
+[00:00:00.026,947] <inf> data_log: Data log: boot 1, records 1-0 in flash
+[00:00:00.348,236] <inf> bt_sdc_hci_driver: SoftDevice Controller build revision: 
+                                            fc 51 7a e9 58 2c 6f fb  6d 35 9f 17 3e 08 c8 c1 |.Qz.X,o. m5..>...
+                                            7b e9 5b 95                                      |{.[.             
+[00:00:00.351,409] <inf> bt_hci_core: HW Platform: Nordic Semiconductor (0x0002)
+[00:00:00.351,440] <inf> bt_hci_core: HW Variant: nRF52x (0x0002)
+[00:00:00.351,470] <inf> bt_hci_core: Firmware: Standard Bluetooth controller (0x00) Version 252.31313 Build 1865177321
+[00:00:00.352,386] <inf> bt_hci_core: HCI transport: SDC
+[00:00:00.352,508] <inf> bt_hci_core: Identity: D5:46:4B:F4:4F:91 (random)
+[00:00:00.352,569] <inf> bt_hci_core: HCI: version 6.3 (0x11) revision 0x101f, manufacturer 0x0059
+[00:00:00.352,600] <inf> bt_hci_core: LMP: version 6.3 (0x11) subver 0x101f
+  BLE advertising as Umbra
+
+Smart Hydration Band, firmware 1.2.0
+built Dec  1 2026 10:38:08, SpO2 method: RF + pulse check
+
+  time    heart rate    steps   status
+  -----   ----------   ------   ----------------------------
+  last reset: software (fatal error or reboot)
+  SpO2: first check at 02:00 once worn, then every 30 min
+  time of day: not set, no quiet hours until the app sets it
+  Daily Mode (resumed after reset), LED white, next reminder in 89:56
+  00:00   battery 100% (4298 mV = 100%, filtered 4298 mV)
+  00:01   --                0   no skin contact
+  00:02   --                0   measuring, ready in 11 s
+  00:03   --                0   measuring, ready in 10 s
+  00:04   --                0   measuring, ready in 9 s
+  00:05   --                0   measuring, ready in 8 s
+  00:06   --                0   measuring, ready
+
+
+
+
+
+
+  01:14   --                0   measuring, ready in 5 s
+  01:15   --                0   measuring, ready in 4 s
+  01:16   --                0   measuring, ready in 3 s
+  01:17   --                0   measuring, ready in 2 s
+  01:18   --                0   no clear pulse, keep still (26)
+  01:19   --                0   no clear pulse, keep still (23)
+  01:20   --                0   settling, keep still (18)
+  01:20   battery 100% (4148 mV = 99%, filtered 4175 mV)
+  01:21   --                0   no clear pulse, keep still (33)
+  01:22   --                0   settling, keep still (49)
+  01:23   --                0   settling, keep still (51)
+  01:24   --                0   no clear pulse, keep still (49)
+  01:25   --                0   no clear pulse, keep still (53)
+  01:26   --                0   no clear pulse, keep still (54)
+  01:27    69 bpm           0   signal weak (64)
+  01:28    69 bpm           0   signal fair (69)
+  01:29    67 bpm           0   signal fair (76)
+  01:30    67 bpm           0   signal fair (72)
+  01:30   battery 100% (4307 mV = 100%, filtered 4170 mV)
+  01:31    68 bpm           0   signal fair (70)
+  01:32    69 bpm           0   signal fair (73)
+  01:33    70 bpm           0   signal fair (79)
+  01:34    71 bpm           0   signal good (85)
+  01:35    72 bpm           0   signal good (87)
+  01:36    72 bpm           0   signal good (86)
+  01:37    71 bpm           0   signal good (87)
+  01:38    70 bpm           0   signal good (83)
+  01:39    69 bpm           0   signal fair (79)
+  01:40    69 bpm           0   signal fair (74)
+  01:40   battery 100% (4201 mV = 100%, filtered 4165 mV)
+  01:41    70 bpm           0   signal fair (76)
+  01:42    70 bpm           0   signal fair (77)
+  01:43    71 bpm           0   signal fair (78)
+  01:44    71 bpm           0   signal fair (77)
+  01:45    72 bpm           0   signal fair (72)
+  01:46    72 bpm           0   signal fair (67)
+  01:47    72 bpm           0   signal fair (67)
+  01:48    72 bpm           0   signal weak (62)
+  01:49    72 bpm           0   signal unsure (42), holding last value
+  01:50    72 bpm           0   signal unsure (37), holding last value
+  01:50   battery 100% (4121 mV = 96%, filtered 4162 mV)
+  01:51    72 bpm           0   signal unsure (37), holding last value
+  01:52    72 bpm           0   signal unsure (36), holding last value
+*** Booting nRF Connect SDK v3.3.1-1d7a0b0e49b8 ***
+*** Using Zephyr OS v4.3.99-37e6c28576ee ***
+[00:00:00.010,803] <inf> fs_nvs: 12 Sectors of 4096 bytes
+[00:00:00.010,803] <inf> fs_nvs: alloc wra: 0, fd0
+[00:00:00.010,803] <inf> fs_nvs: data wra: 0, 14
+[00:00:00.017,028] <inf> data_log: Data log: boot 2, records 1-0 in flash
+[00:00:00.338,348] <inf> bt_sdc_hci_driver: SoftDevice Controller build revision: 
+                                            fc 51 7a e9 58 2c 6f fb  6d 35 9f 17 3e 08 c8 c1 |.Qz.X,o. m5..>...
+                                            7b e9 5b 95                                      |{.[.             
+[00:00:00.341,522] <inf> bt_hci_core: HW Platform: Nordic Semiconductor (0x0002)
+[00:00:00.341,522] <inf> bt_hci_core: HW Variant: nRF52x (0x0002)
+[00:00:00.341,552] <inf> bt_hci_core: Firmware: Standard Bluetooth controller (0x00) Version 252.31313 Build 1865177321
+[00:00:00.342,498] <inf> bt_hci_core: HCI transport: SDC
+[00:00:00.342,620] <inf> bt_hci_core: Identity: D5:46:4B:F4:4F:91 (random)
+[00:00:00.342,651] <inf> bt_hci_core: HCI: version 6.3 (0x11) revision 0x101f, manufacturer 0x0059
+[00:00:00.342,681] <inf> bt_hci_core: LMP: version 6.3 (0x11) subver 0x101f
+  BLE advertising as Umbra
+
+Smart Hydration Band, firmware 1.2.0
+built Dec  1 2026 10:38:08, SpO2 method: RF + pulse check
+
+  time    heart rate    steps   status
+  -----   ----------   ------   ----------------------------
+  last reset: software (fatal error or reboot)
+  SpO2: first check at 02:00 once worn, then every 30 min
+  time of day: kept through the reset
+  Daily Mode (resumed after reset), LED white, next reminder in 88:02
+  00:00   battery 100% (4118 mV = 96%, filtered 4118 mV)
+  BLE connected
+  00:01   --                0   no skin contact
+  00:02   --                0   measuring, ready in 11 s
+  BLE command: time set, local 10:41 (UTC offset 300 min)
+[00:00:02.717,651] <inf> hrs: HRS notifications enabled
+[00:00:02.815,246] <inf> bas: BAS Notifications enabled
+  00:03   --                0   measuring, ready in 10 s
+  00:04   --                0   measuring, ready in 9 s
+  BLE log: sending 0 records from 1
+  BLE log: 0 records sent
+  00:05   --                0   measuring, ready in 8 s
+  00:06   --                0   measuring, ready in 7 s
+  00:07   --                0   measuring, ready in 6 s
+  00:08   --                0   measuring, ready in 5 s
+  00:09   --                0   measuring, ready in 4 s
+  00:10   --                0   measuring, ready in 3 s
+  00:10   battery 100% (4271 mV = 100%, filtered 4149 mV)
+  00:11   --                0   measuring, ready in 2 s
+  00:12   --                0   settling, keep still (16)
+  00:13   --                0   settling, keep still (20)
+  00:14   --                0   settling, keep still (16)
+  00:15   --                0   no clear pulse, keep still (18)
+  00:16   --                0   no clear pulse, keep still (3)
+  00:17   --                0   settling, keep still (17)
+  00:18   --                0   no clear pulse, keep still (22)
+  00:19   --                0   no clear pulse, keep still (18)
+  00:20   --                0   no clear pulse, keep still (41)
+  00:20   battery 100% (4092 mV = 93%, filtered 4142 mV)
+  00:21   --                0   settling, keep still (20)
+  00:22   --                0   settling, keep still (20)
+  00:23   --                0   no clear pulse, keep still (19)
+  00:24   --                0   no clear pulse, keep still (33)
+  00:25   --                0   no clear pulse, keep still (43)
+  00:26   --                0   no clear pulse, keep still (47)
+  00:27   --                0   no clear pulse, keep still (50)
+  00:28   --                0   no clear pulse, keep still (47)
+  00:29   --                0   no clear pulse, keep still (48)
+  00:30   --                0   no clear pulse, keep still (46)
+  00:30   battery 100% (4081 mV = 92%, filtered 4138 mV)
+  00:31   --                0   settling, keep still (43)
+  00:32   --                0   settling, keep s
+
+
+
+
+
+
+*** Booting nRF Connect SDK v3.3.1-1d7a0b0e49b8 ***
+*** Using Zephyr OS v4.3.99-37e6c28576ee ***
+[00:00:00.012,481] <inf> fs_nvs: 12 Sectors of 4096 bytes
+[00:00:00.012,481] <inf> fs_nvs: alloc wra: 0, fe8
+[00:00:00.012,481] <inf> fs_nvs: data wra: 0, 0
+[00:00:00.027,008] <inf> data_log: Data log: boot 1, records 1-0 in flash
+[00:00:00.348,297] <inf> bt_sdc_hci_driver: SoftDevice Controller build revision: 
+                                            fc 51 7a e9 58 2c 6f fb  6d 35 9f 17 3e 08 c8 c1 |.Qz.X,o. m5..>...
+                                            7b e9 5b 95                                      |{.[.             
+[00:00:00.351,562] <inf> bt_hci_core: HW Platform: Nordic Semiconductor (0x0002)
+[00:00:00.351,593] <inf> bt_hci_core: HW Variant: nRF52x (0x0002)
+[00:00:00.351,623] <inf> bt_hci_core: Firmware: Standard Bluetooth controller (0x00) Version 252.31313 Build 1865177321
+[00:00:00.352,539] <inf> bt_hci_core: HCI transport: SDC
+[00:00:00.352,691] <inf> bt_hci_core: Identity: D5:46:4B:F4:4F:91 (random)
+[00:00:00.352,722] <inf> bt_hci_core: HCI: version 6.3 (0x11) revision 0x101f, manufacturer 0x0059
+[00:00:00.352,752] <inf> bt_hci_core: LMP: version 6.3 (0x11) subver 0x101f
+  BLE advertising as Umbra
+
+Smart Hydration Band, firmware 1.2.0
+built Dec  1 2026 10:42:10, SpO2 method: RF + pulse check
+
+  time    heart rate    steps   status
+  -----   ----------   ------   ----------------------------
+  last reset: software (fatal error or reboot)
+  SpO2: first check at 02:00 once worn, then every 30 min
+  time of day: kept through the reset
+  Daily Mode (resumed after reset), LED white, next reminder in 87:00
+  00:00   battery 99% (4131 mV = 97%, filtered 4131 mV)
+  BLE connected
+  00:01   --                0   no skin contact
+  00:02   --                0   measuring, ready in 11 s
+  BLE command: time set, local 10:42 (UTC offset 300 min)
+[00:00:02.599,731] <inf> hrs: HRS notifications enabled
+[00:00:02.697,326] <inf> bas: BAS Notifications enabled
+  00:03   --                0   measuring, ready in 10 s
+  00:04   --                0   measuring, ready in 9 s
+  BLE log: sending 0 records from 1
+  BLE log: 0 records sent
+  00:05   --                0   measuring, ready in 8 s
+  00:06   --                0   measuring, ready in 7 s
+  00:07   --                0   measuring, ready in 6 s
+  00:08   --                0   measuring, ready in 5 s
+  00:09   --                0   measuring, ready in 4 s
+  00:10   --                0   measuring, ready in 3 s
+  00:10   battery 99% (4058 mV = 89%, filtered 4131 mV)
+  00:11   --                0   measuring, ready in 2 s
+  00:12   --                0   no clear pulse, keep still (20)
+  00:13   --                0   no clear pulse, keep still (19)
+  00:14   --                0   no clear pulse, keep still (31)
+  00:15   --                0   no clear pulse, keep still (32)
+  00:16   --                0   no clear pulse, keep still (21)
+  00:17   --                0   no clear pulse, keep still (42)
+  00:18   --                0   settling, keep still (43)
+  00:19   --                0   settling, keep still (37)
+  00:20   --                0   settling, keep still (20)
+  00:20   battery 99% (4074 mV = 91%, filtered 4120 mV)
+  00:21   IR LED 33.6 mA (IR level 202332, clipped), heart rate restarts
+  00:21   --                0   IR at full scale, LED lowered
