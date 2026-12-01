@@ -923,11 +923,33 @@ void spo2_add_sample(const struct max30101_sample *s)
 	}
 }
 
+/*
+ * A break in the samples ends the measurement, but windows already judged good
+ * are still good: with enough of them it concludes as if it had stopped there
+ * (in Docs/enclosure_recording_3.log a check with 4 good windows was thrown
+ * away when the band moved and the IR LED was raised). Otherwise it fails with
+ * this status.
+ */
+static void end_on_break(enum spo2_status status)
+{
+	if (state == STATE_IDLE) {
+		return;
+	}
+	if (state == STATE_COLLECT && good_windows >= MIN_GOOD_WINDOWS) {
+		conclude();
+		return;
+	}
+	finish(status, 0.0f, 0);
+}
+
 void spo2_sensor_gap(void)
 {
-	if (state != STATE_IDLE) {
-		finish(SPO2_STATUS_SENSOR, 0.0f, 0);
-	}
+	end_on_break(SPO2_STATUS_SENSOR);
+}
+
+void spo2_signal_changed(void)
+{
+	end_on_break(SPO2_STATUS_UNSTABLE);
 }
 
 /* Per main loop pass while collecting: heart-rate quality and the motion range. */

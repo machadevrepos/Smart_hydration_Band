@@ -101,8 +101,19 @@ bool spo2_wants_accel(void);
 /* Feed each sensor sample while measuring. Main loop only. */
 void spo2_add_sample(const struct max30101_sample *sample);
 
-/* The sample stream broke (FIFO overflow, read failure, sensor restore). */
+/*
+ * The sample stream broke (FIFO overflow, read failure, sensor restore). A
+ * measurement in progress ends: with enough good windows already it gives its
+ * result from those, otherwise it reports a sensor fault.
+ */
 void spo2_sensor_gap(void);
+
+/*
+ * The light level was changed on purpose (the IR LED auto-level in main.c).
+ * Like a gap, but a measurement without enough good windows reports an
+ * unstable signal, not a sensor fault.
+ */
+void spo2_signal_changed(void);
 
 /* Call every main loop pass. Returns SPO2_EVENT_* flags. */
 uint32_t spo2_process(const struct spo2_inputs *in);

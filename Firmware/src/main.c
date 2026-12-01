@@ -601,7 +601,7 @@ static void ir_level_check(struct hr_status *st, struct contact *contact)
 	heart_rate_init();
 	st->have_estimate = false;
 	st->contact_since_ms = now;
-	spo2_sensor_gap();
+	spo2_signal_changed();
 }
 
 #if APP_RAW_STREAM
