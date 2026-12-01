@@ -460,6 +460,19 @@ SpO2) at 30 ppm, hence the 40 ppm floor. Check it on a raw recording and
 against a fingertip oximeter in the enclosure (`lock_R` in
 `tools/raw_analyze.py`).
 
+**Red and IR in step (the fully fitted enclosure).** Closed up, the heart-rate
+estimate found no rhythm at all, so no window passed the pulse check and no
+heart rate was there to lock onto, yet the windows themselves were blood: in a
+check on 1 Dec all five had red/IR correlation 96-99%, R 0.60-0.68 and IR
+100-499 ppm, the bare board's R range. A window without a clear pulse is now
+also good when red and IR correlate at 95% or more, the IR pulse is 40 ppm or
+more, and R is 0.30-0.85, away from the R near 1 of the band moving on the
+skin (`good, red and IR in step`). A measurement using such windows also needs
+their pooled correlation at 95% and R up to 0.85; that check would have given
+about 93%. The R cap means this path cannot report below about 90%: a lower
+true SpO2 gives no reading from it rather than a wrong one. A due check that
+has waited a minute without a pulse also starts on a still wrist alone.
+
 With at least four good windows within 30% of their median R, those windows are
 pooled into one fit of red against IR, giving the final R, and SpO2 comes from
 the curve, shown as 80-100%, with a quality score (share of measured windows

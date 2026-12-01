@@ -109,6 +109,25 @@ LOG_MODULE_REGISTER(spo2, LOG_LEVEL_INF);
 #define NB_REF_HZ         0.5f
 #define NB_BAND_LO_HZ     0.75f
 #define NB_BAND_HI_HZ     3.2f
+/*
+ * Red-and-IR-in-step windows, for a pulse the heart-rate estimate cannot see as
+ * a rhythm (the fully fitted enclosure, where it found none). A window without
+ * a clear pulse is still good if red and IR move together almost exactly
+ * (Pearson COR_MIN_CORRELATION), the IR pulse is NB_MIN_PI or more, and R is
+ * within COR_RATIO_MIN-COR_RATIO_MAX: blood, not the band moving on the skin,
+ * whose red and IR swing by the same fraction (R near 1). In the fitted
+ * enclosure on 1 Dec, a check's five windows had corr 96-99%, R 0.60-0.68 and
+ * IR 100-499 ppm, the bare board's R range (0.55-0.70), yet all were rejected
+ * for no clear rhythm; these rules take them, giving about 93%.
+ *
+ * The cap at R 0.85 (about 90% on the interim curve) keeps movement out, so
+ * this path cannot report below that: a lower true SpO2 gives no reading from
+ * it, not a wrong one. A measurement using such windows also needs the pooled
+ * red/IR correlation at COR_MIN_CORRELATION.
+ */
+#define COR_MIN_CORRELATION 0.95f
+#define COR_RATIO_MIN       0.30f
+#define COR_RATIO_MAX       0.85f
 #define MIN_PERFUSION   0.00002f /* AC/DC, 20 ppm. */
 #define MAX_MOTION_MG   100      /* Largest swing on any axis within a window. */
 /* Valid R range, as in the RF algorithm (0.02-1.84). */
@@ -244,6 +263,7 @@ static struct {
 	double syy;
 	bool nb_valid;
 	bool locked;
+	bool correlated;
 	double nxy;
 	double nxx;
 	double nyy;
@@ -277,6 +297,14 @@ static int64_t still_since_ms;
 static int64_t last_accel_ms;
 static bool accel_seen_ever;
 static bool waiting_reported;
+/*
+ * When a due check began waiting. After NO_PULSE_WAIT_MS a still wrist alone is
+ * enough to start: in the fitted enclosure the heart rate found no rhythm at
+ * all, so a check would otherwise never start on its schedule, although its
+ * windows can still be good on red and IR in step (COR_*).
+ */
+#define NO_PULSE_WAIT_MS (60 * 1000)
+static int64_t waiting_since_ms;
 
 /* Shared with other threads. */
 static atomic_t requested;
@@ -366,8 +394,13 @@ static bool good_moment(const struct spo2_inputs *in, int64_t now)
 	bool still = !accel_seen_ever || now - last_accel_ms > ACCEL_STALE_MS ||
 		     now - still_since_ms >= STILL_MS;
 
-	/* A clear pulse, or a live rate from the 16 s fallback to lock the windows onto. */
-	return still && (in->pulse_quality >= MIN_PULSE_QUALITY || in->pulse_spectral);
+	/*
+	 * A clear pulse, a live rate from the 16 s fallback to lock the windows
+	 * onto, or a minute of waiting for either.
+	 */
+	bool waited = waiting_reported && now - waiting_since_ms >= NO_PULSE_WAIT_MS;
+
+	return still && (in->pulse_quality >= MIN_PULSE_QUALITY || in->pulse_spectral || waited);
 }
 
 void spo2_init(bool ok)
@@ -610,6 +643,7 @@ static void close_window(void)
 	float nb_ratio = 0.0f;
 	float nb_pi = 0.0f;
 	bool locked = false;
+	bool correlated = false;
 
 	if (nb_valid) {
 		for (int k = 1; k < 3; k++) {
@@ -644,7 +678,9 @@ static void close_window(void)
 	} else if (pulse_quality < MIN_PULSE_QUALITY) {
 		locked = nb_valid && nb_snr >= NB_MIN_SNR && nb_coh >= NB_MIN_COHERENCE &&
 			 nb_pi >= NB_MIN_PI && nb_ratio >= RATIO_MIN && nb_ratio <= RATIO_MAX;
-		if (!locked) {
+		correlated = !locked && corr >= COR_MIN_CORRELATION && pi_ir >= NB_MIN_PI &&
+			     ratio >= COR_RATIO_MIN && ratio <= COR_RATIO_MAX;
+		if (!locked && !correlated) {
 			why = pi_ir < SMALL_PULSE_PI ? REJECT_SMALL : REJECT_NO_PULSE;
 		}
 	} else if (corr < MIN_CORRELATION || ratio < RATIO_MIN || ratio > RATIO_MAX) {
@@ -665,7 +701,9 @@ static void close_window(void)
 	       window_index + 1, (int)ratio, (int)(ratio * 1000.0f) % 1000, (int)ratio_rms,
 	       (int)(ratio_rms * 1000.0f) % 1000, (int)(pi_red * 1e6f), (int)(pi_ir * 1e6f),
 	       (int)(corr * 100.0f), pulse_quality, motion_mg, (int)dc_red, (int)dc_ir,
-	       why == REJECT_NONE       ? (locked ? "good, pulse-locked" : "good")
+	       why == REJECT_NONE       ? (locked ? "good, pulse-locked"
+					   : correlated ? "good, red and IR in step"
+							: "good")
 	       : why == REJECT_MOTION   ? "rejected: movement"
 	       : why == REJECT_WEAK     ? "rejected: weak or out of range"
 	       : why == REJECT_NO_PULSE ? "rejected: no clear pulse"
@@ -691,6 +729,7 @@ static void close_window(void)
 		good[good_windows].syy = acc.red2 / norm_yy;
 		good[good_windows].nb_valid = nb_valid;
 		good[good_windows].locked = locked;
+		good[good_windows].correlated = correlated;
 		good[good_windows].nxy = cross / norm_xy;
 		good[good_windows].nxx = p_ir / norm_xx;
 		good[good_windows].nyy = p_red / norm_yy;
@@ -747,6 +786,8 @@ static void conclude(void)
 	int agree = 0;
 	/* With any pulse-locked window, every window is pooled at the heart rate. */
 	bool use_nb = false;
+	/* A pooled window taken only because red and IR were in step. */
+	bool any_correlated = false;
 
 	for (int i = 0; i < good_windows; i++) {
 		use_nb = use_nb || good[i].locked;
@@ -768,6 +809,7 @@ static void conclude(void)
 			sxx += good[i].sxx;
 			syy += good[i].syy;
 		}
+		any_correlated = any_correlated || good[i].correlated;
 		agree++;
 	}
 
@@ -782,6 +824,13 @@ static void conclude(void)
 	       good_windows, window_index, agree, use_nb ? " at the heart rate" : "", (int)r,
 	       (int)(r * 1000.0f) % 1000, (int)r_med, (int)(r_med * 1000.0f) % 1000,
 	       (int)(spread * 100.0f + 0.5f), (int)(corr * 100.0f));
+
+	/* Windows taken on red and IR in step must stay so pooled, and away from R 1. */
+	if (any_correlated && (corr < COR_MIN_CORRELATION || r > COR_RATIO_MAX)) {
+		printk("  SpO2: red and IR not in step enough over the windows, not reported\n");
+		finish(SPO2_STATUS_UNSTABLE, r, 0);
+		return;
+	}
 
 	if (agree < MIN_GOOD_WINDOWS || r < RATIO_MIN || r > RATIO_MAX) {
 		finish(SPO2_STATUS_UNSTABLE, r_med, 0);
@@ -1012,10 +1061,13 @@ uint32_t spo2_process(const struct spo2_inputs *in)
 				} else {
 					next_due_ms = now + (int64_t)APP_SPO2_WAIT_S * 1000;
 				}
+				/* Off the wrist: the wait for a pulse starts again when it is back on. */
+				waiting_reported = false;
 			} else if (!asked && !good_moment(in, now)) {
 				/* Stays due: starts on the first pass that is a good moment. */
 				if (!waiting_reported) {
 					waiting_reported = true;
+					waiting_since_ms = now;
 					printk("  SpO2: due, waiting for a still wrist and a clear pulse\n");
 				}
 			} else {
