@@ -467,6 +467,7 @@ nothing to the band. To use this interface:
 | App connected | The same, plus live data and app control. |
 | Worn | SpO2 spot check every 30 min (30-55 s, keep still); the red LED is lit only then. |
 | App disconnects | Keeps going on its own, keeps logging, advertises again. |
-| Band reset by its watchdog | Comes back within ~10 s in the same mode, same reminder schedule, same time. |
+| Band reset by its watchdog | Comes back within ~10 s in the same mode, same reminder schedule, same time, same steps today and battery percentage. |
 | Battery at 0% (3.3 V) | Saves the log, switches off (LED dark). Charge, then press the button. |
-| Band switched off and on | Daily Mode, default schedule. Intervals and quiet hours kept; time lost until the app connects; steps start from 0; log kept. |
+| Band switched off and on | Daily Mode, default schedule. Intervals and quiet hours kept; time lost until the app connects; steps today kept (checked against the date when the app sets the time); log kept. |
+| Local midnight (time set since switch-on) | Steps today start again from 0. |

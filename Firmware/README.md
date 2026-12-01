@@ -780,10 +780,13 @@ heart rate is lost.
 
 ## Scope
 
-Implemented: heart rate from IR at 1 Hz, SpO2 spot checks (uncalibrated),
-BMI270 step counting, Daily and Night modes with the LED, button and haptic
-reminders, app control of mode, intervals and quiet hours, the flash data log
-with sync, BLE services and haptic command, battery level, RTT output.
+Implemented: heart rate from IR at 1 Hz with a 16 s fallback for a weak pulse,
+SpO2 spot checks (uncalibrated) with pulse-locked windows, IR LED auto-level,
+BMI270 step counting with steps today (midnight to midnight, kept in flash),
+Daily and Night modes with the LED, button and haptic reminders, app control
+of mode, intervals and quiet hours, the flash data log with sync, BLE services
+and haptic command, a smoothed battery level, RTT output and a raw recording
+build with its analysis script.
 
 Not implemented yet: SpO2 calibration, skin temperature, motion-artifact
 handling for heart rate, power management.
