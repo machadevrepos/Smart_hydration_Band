@@ -5,8 +5,10 @@ the phone app. It lists every Bluetooth service and characteristic the band
 exposes, the exact byte layout of each value, what the band does when the app
 writes one, and the order the app should do things in on each connection.
 
-Changes since 1.1.0: reminder intervals must be 15-240 minutes (was 1-240), and
-a log request past the band's last record sends the whole log (section 2.10).
+Changes since 1.1.0: reminder intervals must be 15-240 minutes (was 1-240), a
+log request past the band's last record sends the whole log (section 2.10), and
+Steps and the JSON `steps` are now steps today, local midnight to midnight, kept
+through power-off (section 2.4).
 
 All multi-byte numbers are **little endian**. "Minutes after midnight" is
 local time. There is no pairing or bonding: any phone can connect, and the
@@ -88,10 +90,18 @@ screen; it identifies which build a band is running.
 
 ### 2.4 Steps (`1ab10001`)
 
-uint32: steps counted **since the band was last switched on**. It starts from 0 at
-every power-on, so do not use it as a daily total. Between power-ons it never goes
-down, even if the step sensor resets itself. Notified when it changes. For step
-history and daily totals, use the log (section 4).
+uint32: **steps today**, from local midnight. Notified when it changes. The band
+keeps it in flash, so switching it off and on does not lose it, and starts again
+from 0 at local midnight (local time from the Time the app writes, section 2.8).
+
+- The band only knows the date once the app has written the Time since it was
+  switched on. Until then the count carries on from the saved one; when the Time
+  arrives, a count saved on an earlier day is dropped and today's steps since
+  switch-on remain. **So write Time first on every connection** (section 3),
+  then read Steps.
+- During the day it never goes down. At midnight it drops to 0; the app can
+  keep the day's last value as that day's total, or add up the log's records of
+  the day (section 4), which also covers days the phone was away.
 
 ### 2.5 Mode (`1ab10002`)
 
@@ -282,7 +292,7 @@ Kept for the current app; it can be dropped once the app uses the services above
     minutes old) and the band is worn, `0` when there is none or the band is off
     the wrist (like `heart_rate`). Show `0` as "no reading". SpO2 is a spot check
     about every 30 minutes, so the same value repeats between checks.
-  - `steps`: steps since the band was switched on. It only grows (see 2.4).
+  - `steps`: steps today, from local midnight (see 2.4).
   - `steps` and `battery` are left out if the band cannot measure them.
 - **RX** accepts the text `trigger_haptic`, which works like writing `1` to Haptic.
 

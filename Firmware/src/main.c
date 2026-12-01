@@ -8,6 +8,7 @@
 #include "battery.h"
 #include "ble_service.h"
 #include "button.h"
+#include "daily_steps.h"
 #include "data_log.h"
 #include "haptic.h"
 #include "heart_rate.h"
@@ -119,7 +120,10 @@ struct hr_status {
 	struct hr_estimate hr;
 	int64_t last_no_contact_ms;
 	bool steps_ok;
+	/* Steps since power-up (the step counter's total), for the data log's periods. */
 	uint32_t steps;
+	/* Steps today, local midnight to midnight: what the app is sent and the status line shows. */
+	uint32_t steps_today;
 	uint32_t printed_steps;
 	bool battery_ok;
 	bool have_battery;
@@ -230,8 +234,9 @@ static void power_off_low_battery(int32_t millivolts)
 	printk("  %02u:%02u   battery %d mV: switching off, charge it then press the button\n",
 	       secs / 60, secs % 60, millivolts);
 
-	/* Keep the steps and heart rate of the period in progress. */
+	/* Keep the steps and heart rate of the period in progress, and the steps today. */
 	data_log_flush();
+	daily_steps_flush();
 
 	haptic_stop();
 	(void)status_led_set(STATUS_LED_OFF);
@@ -396,7 +401,7 @@ static void publish_telemetry(const struct contact *contact, const struct hr_sta
 	struct ble_telemetry telemetry = {
 		.heart_rate = contact->on && st->have_estimate ? st->hr.bpm : 0,
 		.steps_valid = st->steps_ok,
-		.steps = st->steps,
+		.steps = st->steps_today,
 		.night_mode = band_mode_get() == BAND_MODE_NIGHT,
 		.battery_valid = st->have_battery,
 		.battery_percent = st->battery_percent,
@@ -475,6 +480,8 @@ static void print_status(const struct contact *contact, struct hr_status *st)
 		} else {
 			LOG_WRN("BMI270 step read failed");
 		}
+		/* Every second, read or not: it also notices midnight. */
+		st->steps_today = daily_steps_update(st->steps);
 	}
 
 	if (!contact->on) {
@@ -493,7 +500,7 @@ static void print_status(const struct contact *contact, struct hr_status *st)
 
 	format_rate(contact, st, now);
 	if (st->steps_ok) {
-		snprintk(steps_text, sizeof(steps_text), "%u", st->steps);
+		snprintk(steps_text, sizeof(steps_text), "%u", st->steps_today);
 	} else {
 		snprintk(steps_text, sizeof(steps_text), "--");
 	}
@@ -876,6 +883,9 @@ int main(void)
 	status.steps_ok = ret == 0;
 	if (ret < 0) {
 		LOG_ERR("Step counter unavailable (%d)", ret);
+	} else {
+		/* Steps today from flash (or kept through the reset); after storage_init(). */
+		daily_steps_init(watchdog_reset_kept_ram());
 	}
 
 	ret = battery_init();

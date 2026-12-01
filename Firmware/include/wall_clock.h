@@ -43,6 +43,12 @@ int16_t wall_clock_tz_offset(void);
 /* Local minute of the day, 0-1439. Returns false if the time is not set. */
 bool wall_clock_local_minute(uint16_t *minute);
 
+/*
+ * Local day number: whole local days since 1970-01-01, so it changes at local
+ * midnight. Returns false if the time is not set.
+ */
+bool wall_clock_local_day(uint32_t *day);
+
 /* UTC seconds at which this boot's uptime was 0. Returns false if not set. */
 bool wall_clock_boot_utc(uint32_t *utc_s);
 

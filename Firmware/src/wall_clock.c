@@ -104,6 +104,20 @@ bool wall_clock_local_minute(uint16_t *minute)
 	return true;
 }
 
+bool wall_clock_local_day(uint32_t *day)
+{
+	uint32_t utc_s;
+
+	if (!wall_clock_now(&utc_s)) {
+		return false;
+	}
+
+	int64_t local_s = (int64_t)utc_s + (int64_t)wall_clock_tz_offset() * 60;
+
+	*day = (uint32_t)(local_s / 86400);
+	return true;
+}
+
 bool wall_clock_boot_utc(uint32_t *utc_s)
 {
 	k_spinlock_key_t key = k_spin_lock(&lock);

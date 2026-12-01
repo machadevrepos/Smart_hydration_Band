@@ -68,6 +68,7 @@ Firmware/
 │   ├── storage.c                     settings and NVS in flash
 │   ├── wall_clock.c                  time of day from the app
 │   ├── data_log.c                    steps and heart-rate log in flash
+│   ├── daily_steps.c                 steps today, midnight to midnight, in flash
 │   └── spo2.c                        SpO2 spot checks
 ├── tools/raw_analyze.py              analyses raw recordings (see "Raw recordings")
 ├── raw.conf                          extra settings for a raw recording build
@@ -154,16 +155,38 @@ send, and has no step-counter API. The firmware blob comes from the Zephyr tree
 (`drivers/sensor/bosch/bmi270/bmi270_config_file.h`). If the BMI270 fails to
 start, an error is logged, steps show `--` and heart rate keeps running.
 
-The count starts at 0 at power-up and only grows until the next power-up; a
-watchdog reset keeps it (no-init RAM, like the mode). Every
+The chip's count starts at 0 at power-up and only grows until the next
+power-up; a watchdog reset keeps it (no-init RAM, like the mode). Every
 10 s the main loop checks that the BMI270 still has its setup: a supply dip
 resets it, which turns its accelerometer off and clears its firmware and count.
 If that happened it is started again (about 0.5 s, which also restarts heart
 rate, as after any FIFO overflow) and the count carries on from the total, so
 the app never sees steps go backwards. A failed restart is retried after 5 min.
 A read showing more steps than a wrist could take since the last one is ignored.
-Daily reset, wrist-specific tuning and use of the interrupt lines are not
-implemented, and accuracy on the wrist is not yet measured.
+
+**Steps today** (`src/daily_steps.c`) is what the app is sent and the status
+line shows: steps from local midnight to midnight. It is kept in flash
+(`umbra/steps_day`, the day and the count), so power-off does not lose it, and
+it starts again from 0 at local midnight. It is saved on its own low-priority
+thread at most once a minute and only when it changed (nothing while the wrist
+is still), at once at midnight, and before a low-battery switch-off; switching
+the band off with SW1 loses at most the last minute. A watchdog reset keeps it
+exactly.
+
+The band has no battery-backed clock, so midnight needs the time from the app:
+after a power-on, until the app sets it, the count carries on from the saved
+one. When the app then sets the time, a saved count from an earlier day is
+dropped and today starts from the steps counted since power-on (RTT:
+`steps today: saved count was another day's`). So a band switched off at night
+and on in the morning shows yesterday's count plus the morning's until the
+phone connects, then the right count; the app writes the time first on every
+connection. A band never connected after power-on does not reset at midnight.
+At start-up RTT prints `steps today: N carried over`, and at midnight
+`steps today: new day, N yesterday, from 0`. The data log keeps the steps of
+every 5 min (1 min at night) for history and past days.
+
+Wrist-specific tuning and use of the interrupt lines are not implemented, and
+accuracy on the wrist is not yet measured.
 
 ## Modes, LED, button and haptics
 
