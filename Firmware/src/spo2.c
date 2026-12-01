@@ -76,6 +76,16 @@ LOG_MODULE_REGISTER(spo2, LOG_LEVEL_INF);
  * shows "no clear pulse" (quality 20-50); this check throws those windows out.
  */
 #define MIN_PULSE_QUALITY 65
+/*
+ * A window with no clear pulse whose IR pulse is also smaller than this is
+ * rejected as a pulse too small to measure, not as the band shifting: in the
+ * enclosure, with the wrist still (9-26 mg), the IR pulse was 25-184 ppm and
+ * every check was reported as "too much movement", the wrong advice. On the
+ * bare board a window without a clear pulse while settling still had 430-770
+ * ppm, and good windows have had 150 ppm and more. This only names the reason
+ * for a rejection; it accepts nothing.
+ */
+#define SMALL_PULSE_PI    0.00015f /* AC/DC, 150 ppm. */
 #define MIN_PERFUSION   0.00002f /* AC/DC, 20 ppm. */
 #define MAX_MOTION_MG   100      /* Largest swing on any axis within a window. */
 /* Valid R range, as in the RF algorithm (0.02-1.84). */
@@ -141,6 +151,7 @@ enum reject {
 	REJECT_WEAK,
 	REJECT_UNSTABLE,
 	REJECT_NO_PULSE,
+	REJECT_SMALL,
 	REJECT_COUNT,
 };
 
@@ -491,7 +502,7 @@ static void close_window(void)
 		   pi_red < MIN_PERFUSION || pi_ir < MIN_PERFUSION) {
 		why = REJECT_WEAK;
 	} else if (pulse_quality < MIN_PULSE_QUALITY) {
-		why = REJECT_NO_PULSE;
+		why = pi_ir < SMALL_PULSE_PI ? REJECT_SMALL : REJECT_NO_PULSE;
 	} else if (corr < MIN_CORRELATION || ratio < RATIO_MIN || ratio > RATIO_MAX) {
 		why = REJECT_UNSTABLE;
 	}
@@ -514,6 +525,7 @@ static void close_window(void)
 	       : why == REJECT_MOTION   ? "rejected: movement"
 	       : why == REJECT_WEAK     ? "rejected: weak or out of range"
 	       : why == REJECT_NO_PULSE ? "rejected: no clear pulse"
+	       : why == REJECT_SMALL    ? "rejected: pulse too small"
 					: "rejected: red and IR differ");
 
 	rejects[why]++;
@@ -542,23 +554,26 @@ static void conclude(void)
 		enum spo2_status status = SPO2_STATUS_UNSTABLE;
 		float sorted[MAX_WINDOWS];
 		/*
-		 * No clear pulse while the accelerometer is quiet is the band shifting
-		 * on the skin: the same advice as movement (keep still, fit the band).
+		 * No clear pulse while the accelerometer is quiet, with a pulse of a
+		 * normal size, is the band shifting on the skin: the same advice as
+		 * movement (keep still, fit the band). A pulse too small to measure is
+		 * a weak signal (fit, or the enclosure), whatever the movement.
 		 */
 		int moved = rejects[REJECT_MOTION] + rejects[REJECT_NO_PULSE];
+		int weak = rejects[REJECT_WEAK] + rejects[REJECT_SMALL];
 
-		if (moved >= rejects[REJECT_WEAK] && moved >= rejects[REJECT_UNSTABLE]) {
+		if (moved > weak && moved >= rejects[REJECT_UNSTABLE]) {
 			status = SPO2_STATUS_MOTION;
-		} else if (rejects[REJECT_WEAK] >= rejects[REJECT_UNSTABLE]) {
+		} else if (weak >= rejects[REJECT_UNSTABLE]) {
 			status = SPO2_STATUS_WEAK;
 		}
 		for (int i = 0; i < good_windows; i++) {
 			sorted[i] = good[i].ratio;
 		}
-		printk("  SpO2 summary: %d of %d windows good (moved %d, no clear pulse %d, weak %d, "
-		       "red/IR differ %d)\n",
+		printk("  SpO2 summary: %d of %d windows good (moved %d, no clear pulse %d, pulse too "
+		       "small %d, weak %d, red/IR differ %d)\n",
 		       good_windows, window_index, rejects[REJECT_MOTION], rejects[REJECT_NO_PULSE],
-		       rejects[REJECT_WEAK], rejects[REJECT_UNSTABLE]);
+		       rejects[REJECT_SMALL], rejects[REJECT_WEAK], rejects[REJECT_UNSTABLE]);
 		finish(status, good_windows > 0 ? median(sorted, good_windows) : 0.0f, 0);
 		return;
 	}

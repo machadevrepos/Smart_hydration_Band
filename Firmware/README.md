@@ -411,8 +411,11 @@ on the band-passed signals, the ratio of ratios (red AC/DC) / (IR AC/DC) with th
 red AC taken as the part that follows IR. A window is rejected for more than
 100 mg of movement on any axis (BMI270), a DC level outside 20000-250000, a
 perfusion index (AC/DC) under 20 ppm on either channel, a heart-rate quality
-under 65 on average over the window (no clear pulse), red and IR pulses that
-correlate under 0.70, or R outside 0.02-1.84. Measuring stops at six good
+under 65 on average over the window (no clear pulse; `pulse too small` when the
+IR pulse is also under 150 ppm), red and IR pulses that correlate under 0.70,
+or R outside 0.02-1.84. A failed check is reported to the app as movement only
+when most windows moved or had a normal-sized pulse without a clear rhythm (the
+band shifting); mostly small or weak pulses report `pulse too weak`. Measuring stops at six good
 windows, at twelve windows, or early when the wrist keeps moving (fewer than
 two good of the first five, or four good no longer reachable).
 
@@ -625,6 +628,44 @@ no reference device, used to choose the filter, so it is not an accuracy
 result. Firmware with this filter has not yet run on the board.
 
 ## Hardware caveats
+
+**Enclosure optics: delivery blocker for heart rate and SpO2.** Measured on
+1.2.0 (on-chip averaging on), same wearer, wrist still, `Docs/bare_pcb.txt`
+against `Docs/With_Enclosure.txt`:
+
+| | Bare PCB | In the enclosure |
+| --- | --- | --- |
+| IR pulse (AC/DC) | 350-770 ppm | 25-185 ppm, mostly under 125 |
+| IR level | 158-172k | 236-247k (94% of the 262k full scale) |
+| Red current for the same red level | 41-50 mA | 28 mA |
+| Heart-rate quality | 65-93, steady 98-107 bpm | mostly 5-55; short locks, held |
+| SpO2 | 93-94% (6 of 6-7 windows good) | 0 of 5 windows in every attempt |
+| R where red and IR matched | 0.55-0.70 (blood) | 0.85-1.28 (both moving together) |
+
+More light reaches the photodiode in the enclosure but about six times less of
+it has been through blood: LED light reflects off the enclosure (the window or
+its inner surfaces) straight into the photodiode, and less couples into the
+skin and back. No firmware setting makes that up. The IR range is nearly full,
+the LED is near its maximum, and 4x averaging is the most the 411 us pulse
+allows: together at most about 1.3x more pulse. Accepting weaker windows would
+report the reflection and movement (R near 1, about 88% SpO2) as readings.
+
+What the enclosure needs, in order of effect:
+
+1. An opaque barrier between the LED and photodiode apertures through the full
+   thickness of the window (two separate openings, or black ink or foam between
+   them), so no light can travel inside the window from one to the other.
+2. No air gap: the sensor face in contact with the window (or an optically
+   clear pad), and the window as thin as practical, flush with or standing
+   0.2-0.5 mm proud of the back so it presses on the skin.
+3. Matte black inner surfaces around the sensor; nothing glossy near it.
+4. A quick check before redesigning: an open hole over the sensor in one
+   enclosure. If results come back to the bare-PCB numbers, the window is the
+   cause.
+
+A recording build (see "Raw recordings") gives the pulse size of each change
+directly; aim for 300 ppm or more on IR at rest, and an IR level well below
+the 250k where SpO2 rejects a window as out of range.
 
 **Green LED supply.** The MAX30101 datasheet specifies VLED+ 3.1-5.0 V for the
 red and IR LEDs but 4.5-5.5 V for the green LED. This board ties VLED+ to
