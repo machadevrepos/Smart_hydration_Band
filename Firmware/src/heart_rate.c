@@ -76,8 +76,13 @@ _Static_assert((WINDOW_LEN + SETTLE_LEN + FS_DEC) / FS_DEC == HR_FIRST_ESTIMATE_
 #define JUMP_S 5
 /* Seconds the shortest-lag pick may disagree with a tracked peak before it wins. */
 #define RELOCK_S 10
-/* Seconds to hold the last value through poor signal before reporting 0. */
-#define HOLD_S 5
+/*
+ * Seconds to hold the last value through poor signal before reporting 0. A
+ * wrist pulse at rest changes little in this time, and in the enclosure the
+ * signal drops out for a few seconds at a time; 5 s left the app blank for
+ * most of those.
+ */
+#define HOLD_S 15
 
 /* Rejected as still settling if the oldest 2 s are this much louder than the newest. */
 #define SETTLING_LEN (2 * FS_DEC)

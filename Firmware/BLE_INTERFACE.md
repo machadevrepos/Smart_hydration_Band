@@ -66,7 +66,11 @@ The standard Bluetooth Heart Rate format: byte 0 is flags, byte 1 is the heart
 rate in bpm. Sent once a second **only while there is a reading**. When the band
 is off the wrist, still settling, or the sensor has a fault, notifications stop.
 **Treat about 3 seconds without one as "no reading"** and show that, not the last
-value.
+value as if it were live. The band already holds its last reading for up to 15 s
+through a weak signal, so a gap means the signal has been gone for a while. A
+good way to show it: keep the last value on screen, greyed, with its age ("72 bpm,
+4 min ago"), and switch back to live when readings return. The same suits SpO2,
+whose characteristic carries the reading's time.
 
 ### 2.2 Battery Level (`0x2A19`)
 
@@ -272,7 +276,7 @@ Kept for the current app; it can be dropped once the app uses the services above
   - `session_active`: `true` in Night Mode.
   - `heart_rate`: always present. **`0` means no reading right now. Show "no
     reading", never "0 bpm", and do not keep showing the old value.**
-  - `spo2`: always present. The last SpO2 reading while it is recent (up to 35
+  - `spo2`: always present. The last SpO2 reading while it is recent (up to 65
     minutes old) and the band is worn, `0` when there is none or the band is off
     the wrist (like `heart_rate`). Show `0` as "no reading". SpO2 is a spot check
     about every 30 minutes, so the same value repeats between checks.

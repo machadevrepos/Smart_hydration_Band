@@ -134,7 +134,7 @@ Smart Hydration Band, firmware 1.2.0
 - `signal` is the periodicity of the last 8 s (0-100): good is 80 and above,
   fair 65-79, weak 50-64. The first reading needs 60 (a marginal first lock
   can be on half the rate); after that, below 50 the last value is held for up
-  to 5 s, then the line shows `no clear pulse` with the score. `settling` means
+  to 15 s, then the line shows `no clear pulse` with the score. `settling` means
   the signal level is still decaying after placement.
 - Off the skin the status is printed once, then when the step count changes or
   every 10 s.
