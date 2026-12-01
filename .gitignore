@@ -22,3 +22,6 @@ CLAUDE.md
 
 # KiCad lock files (present while a board is open)
 ~*.lck
+
+# The client's Flutter app, a reference copy (its own project, not tracked here)
+Docs/umbra-main/
