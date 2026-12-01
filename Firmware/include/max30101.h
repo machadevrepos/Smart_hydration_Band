@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/* Effective sample rate set by smp-sr and smp-ave in the devicetree. */
+/* Effective sample rate: smp-sr divided by smp-ave in the devicetree. */
 #define MAX30101_SAMPLE_RATE_HZ 100
 
 /* The MAX30101 FIFO holds 32 samples. */

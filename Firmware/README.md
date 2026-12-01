@@ -23,7 +23,7 @@ steps with the BMI270.
 The board target is `nrf52dk/nrf52832` with `boards/nrf52dk_nrf52832.overlay`.
 The MAX30101 driver in nRF Connect SDK v3.3.1 (Zephyr 4.3) takes its sensor
 settings from devicetree, so they are in the overlay: red and IR (multi-LED mode,
-slots 1 and 2; red at 0 mA except during an SpO2 measurement), 100 Hz, no averaging, 411 us pulse width (18-bit; the driver default is
+slots 1 and 2; red at 0 mA except during an SpO2 measurement), 100 Hz (400 Hz averaged 4 to 1 on the chip), 411 us pulse width (18-bit; the driver default is
 69 us / 15-bit), IR LED current `0xC0` with a 62.5 pA/LSB ADC range. The
 older Kconfig-based driver copied in `Docs/MAX30101` does not match this SDK.
 A dedicated BMD-350 board definition can replace this later; the overlay keeps

@@ -27,9 +27,11 @@ BUILD_ASSERT(DT_PROP_BY_IDX(MAX30101_NODE, led_slot, 0) == 1 &&
 	     "led-slot must be <1 2 0 0> (red, then IR)");
 BUILD_ASSERT(DT_PROP_BY_IDX(MAX30101_NODE, led_pa, 0) == 0,
 	     "Red LED must start off (led-pa[0] = 0); SpO2 turns it on when measuring");
-BUILD_ASSERT(DT_PROP(MAX30101_NODE, smp_sr) == MAX30101_SAMPLE_RATE_HZ &&
-		     DT_PROP(MAX30101_NODE, smp_ave) == 1,
-	     "MAX30101_SAMPLE_RATE_HZ must match smp-sr with no averaging");
+BUILD_ASSERT(DT_PROP(MAX30101_NODE, smp_sr) / DT_PROP(MAX30101_NODE, smp_ave) ==
+		     MAX30101_SAMPLE_RATE_HZ,
+	     "MAX30101_SAMPLE_RATE_HZ must be smp-sr divided by smp-ave");
+/* Two LED slots at 411 us leave room for at most 400 pulses a second (datasheet). */
+BUILD_ASSERT(DT_PROP(MAX30101_NODE, smp_sr) <= 400, "smp-sr above 400 Hz is not allowed at 411 us");
 BUILD_ASSERT(DT_PROP(MAX30101_NODE, led_pw) == 411, "led-pw must be 411 (18-bit samples)");
 
 /* FIFO pointer registers, read as one burst: FIFO_WR_PTR, OVF_COUNTER, FIFO_RD_PTR. */
