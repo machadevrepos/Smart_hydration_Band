@@ -625,6 +625,11 @@ handled yet; that needs the BMI270.
 10 bpm from the shown rate is not taken: the shown rate is held as for poor
 signal (up to 15 s). In the fitted enclosure an SpO2 check's red LED period
 showed 86 bpm falling to 68-69 at quality 58 for 15 s, then back to 85-88.
+A change of more than 25% also needs quality 75: a slow rhythm near 0.8 Hz
+once won the autocorrelation at quality 60-65 and showed 91 bpm as 50 for 18 s.
+Both compare against the last reading even after its hold has run out, for 30 s,
+so a rejected rate cannot come back as a fresh first reading; then the band
+shows no reading rather than the doubtful one.
 
 **Weak-pulse fallback (the enclosure).** When the 8 s estimate finds no
 rhythm, a 16 s spectral estimate is tried before reporting no reading: over

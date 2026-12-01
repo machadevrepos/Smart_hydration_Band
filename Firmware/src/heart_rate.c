@@ -84,6 +84,17 @@ _Static_assert((WINDOW_LEN + SETTLE_LEN + FS_DEC) / FS_DEC == HR_FIRST_ESTIMATE_
  */
 #define Q_JUMP_WEAK   0.65f
 #define JUMP_WEAK_BPM 10.0f
+/*
+ * A change of more than JUMP_BIG_FRAC of the rate needs quality Q_JUMP_BIG. At
+ * rest the heart does not fall from 91 to 50 bpm in a second, but in the fitted
+ * enclosure a slow rhythm near 0.8 Hz did win the autocorrelation for a few
+ * seconds at quality 60-65 and showed 50 bpm for 18 s (1 Dec, 12:36). Both
+ * guards also compare against the last reading after its hold has run out,
+ * while it is under SPEC_TRACK_S old, so a rejected rate cannot come back as a
+ * fresh first reading.
+ */
+#define Q_JUMP_BIG    0.75f
+#define JUMP_BIG_FRAC 0.25f
 /* Seconds a different rate with no tracked peak must persist before it shows. */
 #define JUMP_S 5
 /* Seconds the shortest-lag pick may disagree with a tracked peak before it wins. */
@@ -732,7 +743,12 @@ static void estimate(struct hr_estimate *out)
 	float offset = curvature < 0.0f ? 0.5f * (acf[lag - 1] - acf[lag + 1]) / curvature : 0.0f;
 	float bpm = lag_to_bpm((float)lag + offset);
 
-	if (last_bpm > 0.0f && best < Q_JUMP_WEAK && fabsf(bpm - last_bpm) > JUMP_WEAK_BPM) {
+	/* The rate to compare with: the shown one, or the last reading of the past 30 s. */
+	float ref = last_bpm > 0.0f ? last_bpm : (ref_age <= SPEC_TRACK_S ? ref_bpm : 0.0f);
+	float jump = fabsf(bpm - ref);
+
+	if (ref > 0.0f && ((best < Q_JUMP_WEAK && jump > JUMP_WEAK_BPM) ||
+			   (best < Q_JUMP_BIG && jump > JUMP_BIG_FRAC * ref))) {
 		report_bad(out);
 		return;
 	}
