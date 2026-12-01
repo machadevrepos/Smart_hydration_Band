@@ -469,6 +469,55 @@ static void rate_meter_update(struct rate_meter *m, int count)
 	rate_meter_restart(m);
 }
 
+#if APP_RAW_STREAM
+#warning "APP_RAW_STREAM is on (include/app_config.h): a recording build, not for delivery"
+
+/* Running sample number, so samples RTT dropped show as a jump. */
+static uint32_t raw_sample_number;
+
+/* A break in the sample stream: the next samples are not evenly spaced with these. */
+static void raw_gap(void)
+{
+	printk("R,GAP\n");
+}
+
+/*
+ * One line per sample: R,<number>,<ir>,<red>,<ax>,<ay>,<az>. The acceleration
+ * is read once per FIFO drain (every APP_POLL_INTERVAL_MS) and repeated on that
+ * drain's samples; its fields are empty if the BMI270 is not working.
+ */
+static void raw_samples(const struct max30101_sample *samples, int count,
+			const struct hr_status *st)
+{
+	int16_t accel[3];
+	bool accel_ok = st->steps_ok && step_counter_read_accel(accel) == 0;
+
+	for (int i = 0; i < count; i++) {
+		if (accel_ok) {
+			printk("R,%u,%d,%d,%d,%d,%d\n", (unsigned int)raw_sample_number,
+			       (int)samples[i].ir, (int)samples[i].red, accel[0], accel[1],
+			       accel[2]);
+		} else {
+			printk("R,%u,%d,%d,,,\n", (unsigned int)raw_sample_number,
+			       (int)samples[i].ir, (int)samples[i].red);
+		}
+		raw_sample_number++;
+	}
+}
+#else
+static inline void raw_gap(void)
+{
+}
+
+static inline void raw_samples(const struct max30101_sample *samples, int count,
+			       const struct hr_status *st)
+{
+	ARG_UNUSED(samples);
+	ARG_UNUSED(count);
+	ARG_UNUSED(st);
+}
+#endif
+
 /*
  * Drain the MAX30101 FIFO and feed the estimator. A failed read only pauses
  * heart rate: it must never keep the main loop from the button and reminders.
@@ -486,6 +535,7 @@ static void poll_heart_rate(struct max30101_sample *samples, int max, struct rat
 		}
 		st->read_errors++;
 		spo2_sensor_gap();
+		raw_gap();
 
 		/*
 		 * No samples, so no reading: drop it rather than send a stale one.
@@ -502,6 +552,7 @@ static void poll_heart_rate(struct max30101_sample *samples, int max, struct rat
 		st->read_errors = 0;
 		st->last_sample_ms = k_uptime_get();
 		rate_meter_restart(rate);
+		raw_gap();
 		/* Samples from before the gap are not evenly spaced with the rest. */
 		return;
 	}
@@ -521,6 +572,7 @@ static void poll_heart_rate(struct max30101_sample *samples, int max, struct rat
 			LOG_WRN("MAX30101 stopped sampling, settings restored (%d)", ret);
 		}
 		spo2_sensor_gap();
+		raw_gap();
 		st->last_sample_ms = k_uptime_get();
 		contact->on = false;
 		contact->count = 0;
@@ -533,6 +585,7 @@ static void poll_heart_rate(struct max30101_sample *samples, int max, struct rat
 	if (lost) {
 		LOG_WRN("MAX30101 FIFO overflow, samples lost");
 		spo2_sensor_gap();
+		raw_gap();
 		heart_rate_init();
 		st->have_estimate = false;
 		st->contact_since_ms = k_uptime_get();
@@ -540,6 +593,8 @@ static void poll_heart_rate(struct max30101_sample *samples, int max, struct rat
 	} else {
 		rate_meter_update(rate, count);
 	}
+
+	raw_samples(samples, count, st);
 
 	for (int i = 0; i < count; i++) {
 		struct hr_estimate hr;
@@ -697,6 +752,12 @@ int main(void)
 	print_header();
 
 	printk("  last reset: %s\n", watchdog_reset_cause());
+	if (APP_RAW_STREAM) {
+		/* Firmware/tools/raw_analyze.py reads the R lines. */
+		printk("  RAW STREAM: R,sample,ir,red,ax,ay,az at %d Hz, accel %d per g, "
+		       "not for delivery\n",
+		       MAX30101_SAMPLE_RATE_HZ, STEP_COUNTER_ACCEL_PER_G);
+	}
 	if (APP_SPO2_BENCH_MODE) {
 		printk("  SpO2 BENCH MODE: measuring back to back, not for delivery\n");
 	} else {

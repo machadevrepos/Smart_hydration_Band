@@ -82,9 +82,12 @@
  * heart rate locks, then back to back with a 10 s gap, so data comes quickly.
  * The red LED is lit most of the time, so battery life drops. The build prints a
  * warning and the band prints "SpO2 BENCH MODE" at start-up while it is on.
- * Set it to 0 for the delivered firmware.
+ * Keep it 0 here for the delivered firmware; a test build can switch it on with
+ * west build ... -- -DAPP_SPO2_BENCH_MODE=1, leaving this file unchanged.
  */
+#ifndef APP_SPO2_BENCH_MODE
 #define APP_SPO2_BENCH_MODE 0
+#endif
 
 #if APP_SPO2_BENCH_MODE
 #undef APP_SPO2_FIRST_S
@@ -120,6 +123,23 @@
 #define APP_SPO2_CAL_A 0.0f
 #define APP_SPO2_CAL_B (-15.0f)
 #define APP_SPO2_CAL_C 102.8f
+
+/*
+ * Raw recording, for testing only: every MAX30101 sample goes out over RTT as
+ * a line "R,<number>,<ir>,<red>,<ax>,<ay>,<az>" (100 a second), with "R,GAP"
+ * where the stream broke, for Firmware/tools/raw_analyze.py. The acceleration
+ * is read once per FIFO drain. Red is lit only during SpO2 checks, so turn on
+ * APP_SPO2_BENCH_MODE as well to record red most of the time. The normal RTT
+ * output carries on in between.
+ *
+ * Switched on from the build, not here: west build ... -- -DAPP_RAW_STREAM=1,
+ * which also adds raw.conf (larger log and RTT buffers). The build prints a
+ * warning and the band prints "RAW STREAM" at start-up while it is on. See
+ * "Raw recordings" in the README.
+ */
+#ifndef APP_RAW_STREAM
+#define APP_RAW_STREAM 0
+#endif
 
 /* Status LED level per color, 0-255. Current and brightness rise with it. */
 #define APP_LED_LEVEL 40

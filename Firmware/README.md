@@ -69,6 +69,8 @@ Firmware/
 │   ├── wall_clock.c                  time of day from the app
 │   ├── data_log.c                    steps and heart-rate log in flash
 │   └── spo2.c                        SpO2 spot checks
+├── tools/raw_analyze.py              analyses raw recordings (see "Raw recordings")
+├── raw.conf                          extra settings for a raw recording build
 └── prj.conf
 ```
 
@@ -97,9 +99,10 @@ is applied automatically.
 
 ### Preparing a unit for delivery
 
-1. In `include/app_config.h`, `APP_SPO2_BENCH_MODE` is `0`. The start-up output
-   must show `SpO2: first check at 02:00 once worn` and no `SpO2 BENCH MODE`
-   line.
+1. Built pristine (`-p always`) with no `-DAPP_RAW_STREAM` or
+   `-DAPP_SPO2_BENCH_MODE`, and `APP_SPO2_BENCH_MODE` is `0` in
+   `include/app_config.h`. The start-up output must show `SpO2: first check at
+   02:00 once worn`, and no `SpO2 BENCH MODE` or `RAW STREAM` line.
 2. `CONFIG_BT_DIS_FW_REV_STR` in `prj.conf` is raised from the last build that
    left the bench, and the start-up line shows that version.
 3. Flash with a full erase, so no bench data, boot count or test settings go to
@@ -541,6 +544,51 @@ When the pulse is too weak it reports `--` rather than a wrong value. A 70 to
 140 bpm ramp lags by about 5 bpm because of the window. This is not a wrist
 accuracy result; validate against a chest strap or ECG. Arm movement is not
 handled yet; that needs the BMI270.
+
+## Raw recordings
+
+To see what the sensor actually picks up (the bare board against the enclosure,
+a change to the window or strap, or movement), the band can send every sample
+over RTT and `tools/raw_analyze.py` can measure it. It is a test build only.
+
+1. Build and flash a recording build. `APP_SPO2_BENCH_MODE=1` keeps the red LED
+   lit most of the time, so red and SpO2 are recorded too; leave it out to
+   record heart rate only.
+
+   ```bash
+   west build -b nrf52dk/nrf52832 -p always -- -DAPP_RAW_STREAM=1 -DAPP_SPO2_BENCH_MODE=1
+   west flash
+   ```
+
+   The start-up output shows `RAW STREAM` and `SpO2 BENCH MODE`, then a line
+   `R,<number>,<ir>,<red>,<ax>,<ay>,<az>` per sample, 100 a second.
+2. Save the RTT output to a file, either with J-Link RTT Viewer (Logging, then
+   Start Terminal Logging) or from a terminal:
+
+   ```bash
+   JLinkRTTLogger.exe -Device NRF52832_XXAA -If SWD -Speed 4000 -RTTChannel 0 enclosure_still.log
+   ```
+
+3. Record each condition for about 2 minutes, one file each, the band on the
+   wrist as it will be worn: sitting still, walking, normal arm movement; for
+   the enclosure question, the bare board and the enclosure, both still.
+4. Analyse each file:
+
+   ```bash
+   python tools/raw_analyze.py enclosure_still.log --csv enclosure_still.csv
+   ```
+
+   It prints, per 8 s window: the IR level and pulse size (`ir_ppm`, computed as
+   the band does), the pulse quality and rate (`quality`: heart rate and SpO2
+   need 65), the wrist's movement and its rhythm, and, with red lit, the SpO2
+   ratio R and the red/IR correlation. The summary gives the medians, how many
+   windows are usable, and how many windows found the movement's rhythm instead
+   of the pulse. On the bare board at rest the pulse was 150-280 ppm with
+   quality 76-89; in the enclosure on firmware 1.1.0 it was 25-35 ppm with
+   quality 15-45.
+
+Build pristine without the two options to go back to the normal firmware, and
+check the delivery list above before a unit leaves.
 
 ## Tuning
 
