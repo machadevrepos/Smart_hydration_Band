@@ -304,7 +304,8 @@ only after the battery has stayed lower for that whole minute. It goes up only
 while charging, which the band recognises from the voltage staying 5% or more
 above the shown value (at 100% when the shown value is within 5% of full) for two
 minutes (the charger's status pin is not wired to the nRF52), and then at most 1%
-every 100 s, about the rate the ~200 mA charger fills a 500 mAh cell. A watchdog reset keeps the shown value. RTT prints
+every 100 s, about the rate the ~200 mA charger fills a 500 mAh cell. A watchdog reset keeps the shown value; otherwise the first
+shown value is the median of five readings 20 ms apart, so one bad conversion at start-up cannot show for minutes. RTT prints
 `battery 86% (3842 mV = 84%, filtered 3851 mV)`: shown, this reading and its own
 percentage, the filtered voltage, and `charging` while charging. If the motor is
 kept busy for a minute (an app buzzing nonstop), a reading is taken anyway for
@@ -693,6 +694,17 @@ as often and SpO2 within about 1% from a 40 ppm pulse, but at 25-35 ppm
 readings stay sparse and SpO2 reads about 2% low, and these are not yet
 checked on the enclosure itself. They make the most of the signal; the
 enclosure changes below are still what brings it back to the bare-PCB level.
+
+**IR saturation.** In a later fit (`Docs/enclosure_recording.log`) the reflected
+IR reached the ADC's full scale, 262143, and stayed there for minutes: no pulse
+could be measured at all, and the heart-rate filter's decaying residue was
+shown as 175 and 197 bpm with quality 100. Now a flat window gives no reading
+(under 0.5 counts RMS, in both heart-rate estimates), and the main loop lowers
+the IR LED by an eighth each second while IR clips or averages above 235k, down
+to 9.6 mA, raising it again below 110k up to the devicetree 38 mA. The status
+line shows `IR at full scale, LED lowered` and RTT a line per change; heart rate
+restarts after each one. The pulse's share of the level is unchanged, so this
+keeps the signal measurable but does not make it larger.
 
 What the enclosure needs, in order of effect:
 

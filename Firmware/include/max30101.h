@@ -10,6 +10,9 @@
 /* The MAX30101 FIFO holds 32 samples. */
 #define MAX30101_FIFO_DEPTH 32
 
+/* Largest 18-bit sample: the ADC is saturated (411 us pulse width). */
+#define MAX30101_FULL_SCALE 262143
+
 /*
  * Initialize the MAX30101 sensor.
  *
@@ -43,6 +46,17 @@ int max30101_read_fifo(struct max30101_sample *samples, int max, bool *lost);
  * Returns 0 on success, negative errno on failure.
  */
 int max30101_set_red_current(uint8_t pa);
+
+/*
+ * Set the IR LED current, 0.2 mA per step. Heart rate runs on IR; the main
+ * loop lowers it when the IR level nears full scale (see main.c).
+ *
+ * Returns 0 on success, negative errno on failure.
+ */
+int max30101_set_ir_current(uint8_t pa);
+
+/* The IR LED current set in the devicetree (led-pa[1]), also restored after a sensor reset. */
+uint8_t max30101_ir_current_default(void);
 
 /*
  * Write back the settings the driver configured at start-up, empty the FIFO and

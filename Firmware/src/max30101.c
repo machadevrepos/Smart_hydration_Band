@@ -56,6 +56,7 @@ BUILD_ASSERT(sizeof(fifo_buf) <= 255, "A full FIFO must fit in one TWIM transfer
 #define REG_MODE_CONFIG 0x09
 #define REG_SPO2_CONFIG 0x0A
 #define REG_LED1_PA     0x0C
+#define REG_LED2_PA     0x0D
 #define REG_SLOT_1_2    0x11
 #define MODE_SHDN       BIT(7)
 
@@ -137,6 +138,16 @@ int max30101_shutdown(void)
 int max30101_set_red_current(uint8_t pa)
 {
 	return i2c_reg_write_byte_dt(&max30101_i2c, REG_LED1_PA, pa);
+}
+
+int max30101_set_ir_current(uint8_t pa)
+{
+	return i2c_reg_write_byte_dt(&max30101_i2c, REG_LED2_PA, pa);
+}
+
+uint8_t max30101_ir_current_default(void)
+{
+	return DT_PROP_BY_IDX(MAX30101_NODE, led_pa, 1);
 }
 
 int max30101_read_fifo(struct max30101_sample *samples, int max, bool *lost)

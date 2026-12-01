@@ -265,3 +265,8 @@ bool battery_gauge_charging(void)
 {
 	return gauge.charging;
 }
+
+bool battery_gauge_known(void)
+{
+	return gauge.have_shown;
+}

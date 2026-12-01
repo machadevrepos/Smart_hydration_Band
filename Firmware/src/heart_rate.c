@@ -98,6 +98,15 @@ _Static_assert((WINDOW_LEN + SETTLE_LEN + FS_DEC) / FS_DEC == HR_FIRST_ESTIMATE_
 #define MEDIAN_SIZE 3
 
 /*
+ * A window whose filtered signal is under this RMS, in ADC counts, is flat: no
+ * reading, whatever it repeats at. With the IR input clipped at full scale in
+ * the enclosure (Docs/enclosure_recording.log) the filter's decaying residue
+ * repeated perfectly, and 175 and 197 bpm were shown with quality 100. The
+ * weakest real pulse seen, 25 ppm of 240k, is about 6 counts RMS.
+ */
+#define FLAT_RMS_COUNTS 0.5f
+
+/*
  * Band-pass filter: two cascaded 2nd-order Butterworth high-pass sections at
  * 0.9 Hz and one 2nd-order Butterworth low-pass at 3 Hz. Coefficients are
  * from the RBJ audio-EQ cookbook with Q = 1/sqrt(2), for 100 Hz.
@@ -259,6 +268,10 @@ static float compute_acf(bool *settling)
 	for (int i = 0; i < WINDOW_LEN; i++) {
 		window[i] -= mean;
 		energy += window[i] * window[i];
+	}
+
+	if (energy < FLAT_RMS_COUNTS * FLAT_RMS_COUNTS * WINDOW_LEN) {
+		return 0.0f;
 	}
 
 	/*
@@ -458,6 +471,19 @@ static void compute_spectrum(void)
 		mean += window[i];
 	}
 	mean /= LONG_LEN;
+
+	float energy = 0.0f;
+
+	for (int i = 0; i < LONG_LEN; i++) {
+		energy += (window[i] - mean) * (window[i] - mean);
+	}
+	/* Flat, as in compute_acf(): every bin 0, so no line qualifies. */
+	if (energy < FLAT_RMS_COUNTS * FLAT_RMS_COUNTS * LONG_LEN) {
+		for (int b = 0; b < SPEC_BINS; b++) {
+			spec_power[b] = 0.0f;
+		}
+		return;
+	}
 
 	for (int i = 0; i < LONG_LEN; i++) {
 		float hann = 0.5f - 0.5f * cosf(TWO_PI * i / (LONG_LEN - 1));

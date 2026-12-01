@@ -42,4 +42,7 @@ int32_t battery_gauge_filtered_mv(void);
 /* True while the voltage says the battery is charging. */
 bool battery_gauge_charging(void);
 
+/* True once the gauge has a shown percentage (from a reading, or kept through a reset). */
+bool battery_gauge_known(void);
+
 #endif /* BATTERY_H */

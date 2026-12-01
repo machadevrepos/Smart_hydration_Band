@@ -130,6 +130,13 @@ static K_SEM_DEFINE(ble_wake, 0, 1);
 static atomic_t log_request_pending;
 static atomic_t log_request_from;
 static atomic_t restart_advertising;
+/*
+ * Set when a phone disconnects. A connection object is also freed (recycled)
+ * when the BLE thread stops fast advertising to start the slow rate; that
+ * recycle must not restart fast advertising, or the band never stays slow (it
+ * went back to fast within the same second every 30 s).
+ */
+static atomic_t disconnected;
 static atomic_t telemetry_pending;
 
 /* Only the Bluetooth receive thread touches these. */
@@ -616,6 +623,8 @@ static void on_connected(struct bt_conn *conn, uint8_t err)
 {
 	if (err) {
 		LOG_ERR("Connection failed (0x%02x)", err);
+		/* Advertising ended with the attempt: start it again once the object is free. */
+		atomic_set(&disconnected, 1);
 		return;
 	}
 
@@ -635,13 +644,17 @@ static void on_disconnected(struct bt_conn *conn, uint8_t reason)
 		current_conn = NULL;
 	}
 	k_mutex_unlock(&state_lock);
+	atomic_set(&disconnected, 1);
 
 	printk("  BLE disconnected (0x%02x)\n", reason);
 }
 
-/* Advertising can restart only once the old connection object is free. */
+/* After a disconnect, advertising can restart only once the old connection object is free. */
 static void on_recycled(void)
 {
+	if (atomic_set(&disconnected, 0) == 0) {
+		return;
+	}
 	atomic_set(&restart_advertising, 1);
 	k_sem_give(&ble_wake);
 }

@@ -72,6 +72,15 @@ BUILD_ASSERT(HR_SAMPLE_RATE_HZ == MAX30101_SAMPLE_RATE_HZ,
 #define CONTACT_ON_SAMPLES 100
 #define CONTACT_OFF_SAMPLES 10
 
+/* IR LED auto-level, see ir_level_check(). */
+#define IR_LEVEL_HIGH 235000
+#define IR_LEVEL_LOW  110000
+#define IR_CLIPPED    (MAX30101_FULL_SCALE - 100)
+#define IR_PA_MIN     0x30 /* 9.6 mA */
+#define IR_CHECK_MS   1000
+/* The status line says the IR LED was lowered for this long after it was. */
+#define IR_SHOW_MS    3000
+
 struct contact {
 	bool on;
 	int count;
@@ -120,6 +129,15 @@ struct hr_status {
 	uint8_t battery_percent;
 	/* When the due reading was first put off for the motor, 0 if it is not. */
 	int64_t battery_deferred_ms;
+	/* IR LED auto-level (see IR_LEVEL_HIGH): current setting and this second's samples. */
+	uint8_t ir_pa;
+	uint8_t ir_pa_default;
+	int64_t ir_sum;
+	int ir_count;
+	bool ir_clipped;
+	int64_t ir_check_ms;
+	/* When the IR LED was last lowered for a clipped or near-full signal, 0 if never. */
+	int64_t ir_lowered_ms;
 };
 
 /*
@@ -245,6 +263,46 @@ static void check_low_battery(struct hr_status *st, int32_t millivolts)
 }
 
 /*
+ * The first shown percentage would come from one reading, and one bad reading
+ * then shows for minutes, since the gauge moves 1% at a time: after a reset in
+ * Docs/enclosure_recording.log the first was 3277 mV (0%) against about 4.0 V
+ * from then on. So the first is the median of BATTERY_FIRST_READS readings,
+ * BATTERY_FIRST_GAP_MS apart (80 ms, well inside the sensor FIFO's 320 ms).
+ */
+#define BATTERY_FIRST_READS  5
+#define BATTERY_FIRST_GAP_MS 20
+
+static int32_t first_battery_mv(int32_t first)
+{
+	int32_t mv[BATTERY_FIRST_READS];
+	int n = 0;
+
+	mv[n++] = first;
+	for (int i = 1; i < BATTERY_FIRST_READS; i++) {
+		uint8_t percent;
+		int32_t reading;
+
+		k_msleep(BATTERY_FIRST_GAP_MS);
+		if (battery_read(&percent, &reading) == 0) {
+			mv[n++] = reading;
+		}
+	}
+
+	for (int i = 1; i < n; i++) {
+		int32_t x = mv[i];
+		int j = i;
+
+		while (j > 0 && mv[j - 1] > x) {
+			mv[j] = mv[j - 1];
+			j--;
+		}
+		mv[j] = x;
+	}
+
+	return mv[n / 2];
+}
+
+/*
  * Measure the battery and update the shown percentage. The motor's current pulls
  * the voltage down by several percent while it runs, so a reading waits until
  * it has been off for APP_BATTERY_MOTOR_SETTLE_MS.
@@ -291,6 +349,10 @@ static bool update_battery(struct hr_status *st)
 		       secs % 60, millivolts);
 		check_low_battery(st, millivolts);
 		return true;
+	}
+
+	if (!battery_gauge_known()) {
+		millivolts = first_battery_mv(millivolts);
 	}
 
 	shown = battery_gauge_update(millivolts);
@@ -366,6 +428,8 @@ static void format_rate(const struct contact *contact, const struct hr_status *s
 		snprintk(status_text, sizeof(status_text), "heart-rate sensor unavailable");
 	} else if (st->read_errors != 0) {
 		snprintk(status_text, sizeof(status_text), "heart-rate sensor not responding");
+	} else if (st->ir_lowered_ms != 0 && now - st->ir_lowered_ms < IR_SHOW_MS) {
+		snprintk(status_text, sizeof(status_text), "IR at full scale, LED lowered");
 	} else if (!contact->on) {
 		snprintk(status_text, sizeof(status_text), "no skin contact");
 	} else if (!st->have_estimate) {
@@ -472,6 +536,74 @@ static void rate_meter_update(struct rate_meter *m, int count)
 	rate_meter_restart(m);
 }
 
+/*
+ * IR LED auto-level. In the enclosure, LED light reflected by the enclosure
+ * pushed IR to the ADC's full scale (262143) and kept it there, leaving no
+ * pulse at all (Docs/enclosure_recording.log; 236-247k in an earlier fit). Once
+ * a second, on the skin: if any IR sample was clipped, or the mean is above
+ * IR_LEVEL_HIGH, the IR current drops by an eighth, down to IR_PA_MIN; below
+ * IR_LEVEL_LOW it rises by an eighth, back up to the devicetree value at most.
+ * The pulse scales with the light, so its share of the level (what heart rate
+ * and SpO2 use) is kept. Each change restarts heart rate and ends an SpO2
+ * measurement in progress, like any break in the signal; with the wide band
+ * between the two limits that happens only while finding the level.
+ * The limits are with the other timings at the top of this file.
+ */
+
+/* Once a second: lower or raise the IR LED current to keep IR off full scale. */
+static void ir_level_check(struct hr_status *st, struct contact *contact)
+{
+	int64_t now = k_uptime_get();
+
+	if (now - st->ir_check_ms < IR_CHECK_MS || st->ir_count == 0) {
+		return;
+	}
+
+	int32_t mean = (int32_t)(st->ir_sum / st->ir_count);
+	bool clipped = st->ir_clipped;
+	uint8_t pa = st->ir_pa;
+
+	st->ir_check_ms = now;
+	st->ir_sum = 0;
+	st->ir_count = 0;
+	st->ir_clipped = false;
+
+	if (!contact->on && !clipped) {
+		return;
+	}
+
+	if (clipped || mean > IR_LEVEL_HIGH) {
+		pa = (uint8_t)MAX(pa - pa / 8, IR_PA_MIN);
+	} else if (mean < IR_LEVEL_LOW && pa < st->ir_pa_default) {
+		pa = (uint8_t)MIN(pa + pa / 8 + 1, st->ir_pa_default);
+	}
+
+	if (pa == st->ir_pa) {
+		return;
+	}
+
+	int ret = max30101_set_ir_current(pa);
+	unsigned int secs = (unsigned int)(now / 1000);
+
+	if (ret < 0) {
+		LOG_WRN("IR LED current not set (%d)", ret);
+		return;
+	}
+
+	printk("  %02u:%02u   IR LED %u.%u mA (IR level %d%s), heart rate restarts\n", secs / 60,
+	       secs % 60, pa / 5, (pa * 2) % 10, (int)mean, clipped ? ", clipped" : "");
+	if (pa < st->ir_pa) {
+		st->ir_lowered_ms = now;
+	}
+	st->ir_pa = pa;
+
+	/* A step in the light level: the estimators start again, as after any gap. */
+	heart_rate_init();
+	st->have_estimate = false;
+	st->contact_since_ms = now;
+	spo2_sensor_gap();
+}
+
 #if APP_RAW_STREAM
 #warning "APP_RAW_STREAM is on (include/app_config.h): a recording build, not for delivery"
 
@@ -576,6 +708,8 @@ static void poll_heart_rate(struct max30101_sample *samples, int max, struct rat
 		}
 		spo2_sensor_gap();
 		raw_gap();
+		/* The restore wrote back the devicetree IR current. */
+		st->ir_pa = st->ir_pa_default;
 		st->last_sample_ms = k_uptime_get();
 		contact->on = false;
 		contact->count = 0;
@@ -616,7 +750,15 @@ static void poll_heart_rate(struct max30101_sample *samples, int max, struct rat
 		if (spo2_measuring()) {
 			spo2_add_sample(&samples[i]);
 		}
+
+		st->ir_sum += samples[i].ir;
+		st->ir_count++;
+		if (samples[i].ir >= IR_CLIPPED) {
+			st->ir_clipped = true;
+		}
 	}
+
+	ir_level_check(st, contact);
 }
 
 /*
@@ -789,6 +931,9 @@ int main(void)
 	}
 	rate_meter_restart(&rate);
 	status.last_sample_ms = k_uptime_get();
+	status.ir_pa_default = max30101_ir_current_default();
+	status.ir_pa = status.ir_pa_default;
+	status.ir_check_ms = k_uptime_get();
 
 	for (;;) {
 		if (status.sensor_ok) {
