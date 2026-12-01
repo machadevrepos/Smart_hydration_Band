@@ -233,7 +233,9 @@ Format version 1 (firmware 1.0.0) had 16-byte records without the SpO2 bytes.
 
 SpO2 is measured in **spot checks**, the way wrist devices do it: 30-55 seconds
 with the wrist still, every 30 minutes while the band is worn, 5 minutes after an
-attempt that failed, and whenever the app asks. It is a wellness estimate, not a
+attempt that failed, and whenever the app asks. A scheduled check waits for the
+wrist to be still with a clear pulse before it starts, so while the wearer keeps
+moving, no new reading comes; the last one stays current for up to 65 minutes. It is a wellness estimate, not a
 medical reading.
 
 **Read / Notify** (10 bytes):

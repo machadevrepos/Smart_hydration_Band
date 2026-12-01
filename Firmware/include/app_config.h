@@ -65,11 +65,16 @@
  * SpO2 spot checks (src/spo2.c), in seconds: the first about 2 min after
  * power-up, then every 30 min while worn (the client's sampling plan), and
  * 5 min after an attempt that failed (movement, weak signal, off the wrist).
+ * Once due, each starts at the first moment the wrist has been still for 8 s
+ * with a clear pulse (src/spo2.c).
  */
 #define APP_SPO2_FIRST_S    (2 * 60)
 #define APP_SPO2_INTERVAL_S (30 * 60)
 #define APP_SPO2_RETRY_S    (5 * 60)
-/* A scheduled check that finds the band off the wrist, or no pulse yet, looks again after this. */
+/*
+ * A scheduled check that finds the band off the wrist looks again after this. On
+ * the wrist it waits for a still wrist and a clear pulse instead (src/spo2.c).
+ */
 #define APP_SPO2_WAIT_S     60
 
 /*

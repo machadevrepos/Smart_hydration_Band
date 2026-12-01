@@ -59,15 +59,16 @@ struct spo2_result {
 struct spo2_inputs {
 	/* Skin contact from the IR level. */
 	bool contact;
-	/* A heart-rate reading is showing (there is a pulse to measure). */
-	bool pulse;
 	/*
 	 * The heart-rate estimator's latest signal quality, 0-100 (its normalized
 	 * autocorrelation peak: how clearly the IR signal repeats at the pulse
 	 * rate), 0 when there is no estimate.
 	 */
 	int pulse_quality;
-	/* Acceleration, valid only if accel_ok. */
+	/*
+	 * Acceleration, valid only if accel_ok. Wanted while spo2_wants_accel():
+	 * during a measurement, and while a scheduled one waits for a still wrist.
+	 */
 	bool accel_ok;
 	int16_t accel[3];
 };
@@ -84,6 +85,12 @@ void spo2_request(void);
 
 /* True while a measurement is running and wants samples and acceleration. */
 bool spo2_measuring(void);
+
+/*
+ * True while acceleration should be passed in: during a measurement, and while
+ * a scheduled one is due and waits for the wrist to be still.
+ */
+bool spo2_wants_accel(void);
 
 /* Feed each sensor sample while measuring. Main loop only. */
 void spo2_add_sample(const struct max30101_sample *sample);

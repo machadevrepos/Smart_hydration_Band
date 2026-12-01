@@ -563,21 +563,20 @@ static void poll_heart_rate(struct max30101_sample *samples, int max, struct rat
 
 /*
  * Run the SpO2 schedule for this loop pass and print what happened. The
- * acceleration is read only while a measurement is running.
+ * acceleration is read only while SpO2 wants it: during a measurement, and while
+ * a due check waits for a still wrist.
  */
 static void run_spo2(const struct contact *contact, const struct hr_status *st)
 {
 	struct spo2_inputs in = {
 		.contact = st->sensor_ok && st->read_errors == 0 && contact->on,
-		/* A held reading still means a pulse was found moments ago (loose fit). */
-		.pulse = st->have_estimate && st->hr.bpm > 0,
 		.pulse_quality = (st->have_estimate && !st->hr.settling) ? st->hr.quality : 0,
 	};
 	unsigned int secs = (unsigned int)(k_uptime_get() / 1000);
 	struct spo2_result res;
 	uint32_t events;
 
-	if (spo2_measuring() && st->steps_ok) {
+	if (spo2_wants_accel() && st->steps_ok) {
 		in.accel_ok = step_counter_read_accel(in.accel) == 0;
 	}
 

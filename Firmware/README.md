@@ -349,8 +349,15 @@ estimate, not a medical reading.
 
 **When.** About 2 min after power-up, then every 30 min while the band is worn
 (the client's sampling plan), 5 min after a failed attempt, and when the app
-writes `1` to the SpO2 characteristic. A scheduled check waits for skin contact
-and a heart-rate lock. The intervals are in `include/app_config.h`.
+writes `1` to the SpO2 characteristic. A scheduled check, once due, waits for a
+good moment: skin contact, the wrist still for 8 s (no axis moving more than
+50 mg) and a heart-rate quality of 65 or more, the level every window needs
+anyway. It then starts at once. On a fixed clock a check that caught a moving
+wrist or a weak pulse was thrown out and not tried again for 5 min; this way it
+waits, reading the accelerometer each pass, and measures the moment the wearer
+is still, so far more checks succeed. RTT shows `SpO2: due, waiting for a still
+wrist and a clear pulse` while it waits. A check the app asks for starts at
+once. The intervals are in `include/app_config.h`.
 
 **Bench mode** (`APP_SPO2_BENCH_MODE` in `include/app_config.h`) is for testing
 and calibration: the first check starts as soon as the heart rate locks, and the

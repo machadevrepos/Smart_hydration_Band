@@ -1,4 +1,5 @@
 #include <math.h>
+#include <stdlib.h>
 
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
@@ -194,6 +195,29 @@ static struct {
 static int good_windows;
 static int rejects[REJECT_COUNT];
 
+/*
+ * A scheduled check (not one the app asks for) starts only at a good moment:
+ * the wrist still for STILL_MS, no axis moving more than STILL_MG from where it
+ * was, and the heart-rate quality at MIN_PULSE_QUALITY or more, the level each
+ * window needs anyway. Started on a fixed clock, a check on a moving wrist or a
+ * weak pulse was thrown out window by window and then not tried again for
+ * 5 min; started this way it begins the moment the wearer is still, so far more
+ * checks succeed. Until then it stays due and is checked every pass. Without an
+ * accelerometer (or with its reads failing) stillness is not judged.
+ */
+#define STILL_MS        8000
+#define STILL_MG        50
+/* A longer gap between acceleration readings starts the still time again. */
+#define STILL_GAP_MS    500
+/* Readings older than this mean there is no accelerometer to judge with. */
+#define ACCEL_STALE_MS  5000
+
+static int16_t still_ref[3];
+static int64_t still_since_ms;
+static int64_t last_accel_ms;
+static bool accel_seen_ever;
+static bool waiting_reported;
+
 /* Shared with other threads. */
 static atomic_t requested;
 static struct k_spinlock result_lock;
@@ -245,6 +269,44 @@ void spo2_request(void)
 bool spo2_measuring(void)
 {
 	return state != STATE_IDLE;
+}
+
+bool spo2_wants_accel(void)
+{
+	return state != STATE_IDLE || (sensor_ok && k_uptime_get() >= next_due_ms);
+}
+
+/* Restart the still time whenever the wrist moves or readings were interrupted. */
+static void track_stillness(const struct spo2_inputs *in, int64_t now)
+{
+	if (!in->accel_ok) {
+		return;
+	}
+
+	bool moved = !accel_seen_ever || now - last_accel_ms > STILL_GAP_MS;
+
+	for (int a = 0; a < 3 && !moved; a++) {
+		int delta_mg = abs(in->accel[a] - still_ref[a]) * 1000 / STEP_COUNTER_ACCEL_PER_G;
+
+		moved = delta_mg > STILL_MG;
+	}
+
+	if (moved) {
+		for (int a = 0; a < 3; a++) {
+			still_ref[a] = in->accel[a];
+		}
+		still_since_ms = now;
+	}
+	last_accel_ms = now;
+	accel_seen_ever = true;
+}
+
+static bool good_moment(const struct spo2_inputs *in, int64_t now)
+{
+	bool still = !accel_seen_ever || now - last_accel_ms > ACCEL_STALE_MS ||
+		     now - still_since_ms >= STILL_MS;
+
+	return still && in->pulse_quality >= MIN_PULSE_QUALITY;
 }
 
 void spo2_init(bool ok)
@@ -707,6 +769,8 @@ uint32_t spo2_process(const struct spo2_inputs *in)
 	int64_t now = k_uptime_get();
 	uint32_t events;
 
+	track_stillness(in, now);
+
 	if (red_off_pending && state == STATE_IDLE && now >= red_off_retry_ms) {
 		if (set_red(0) == 0) {
 			red_off_pending = false;
@@ -732,10 +796,14 @@ uint32_t spo2_process(const struct spo2_inputs *in)
 				} else {
 					next_due_ms = now + (int64_t)APP_SPO2_WAIT_S * 1000;
 				}
-			} else if (!in->pulse && !asked) {
-				/* Wait for the heart-rate lock, which shows there is a pulse. */
-				next_due_ms = now + (int64_t)APP_SPO2_WAIT_S * 1000;
+			} else if (!asked && !good_moment(in, now)) {
+				/* Stays due: starts on the first pass that is a good moment. */
+				if (!waiting_reported) {
+					waiting_reported = true;
+					printk("  SpO2: due, waiting for a still wrist and a clear pulse\n");
+				}
 			} else {
+				waiting_reported = false;
 				start(now);
 			}
 		}
