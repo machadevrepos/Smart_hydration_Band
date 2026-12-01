@@ -75,6 +75,15 @@ _Static_assert((WINDOW_LEN + SETTLE_LEN + FS_DEC) / FS_DEC == HR_FIRST_ESTIMATE_
 #define TRACK_FRAC 0.7f
 /* ...if it is within this many bpm of it. */
 #define TRACK_BPM 20.0f
+/*
+ * On a weak signal (quality under Q_JUMP_WEAK) a new estimate more than
+ * JUMP_WEAK_BPM from the shown rate is not taken; the shown rate is held as
+ * for poor signal (HOLD_S). In the fitted enclosure on 1 Dec, during an SpO2
+ * check, 86 bpm fell to 68-69 at quality 58 and was shown for 15 s before
+ * going back to 85-88 as the signal recovered.
+ */
+#define Q_JUMP_WEAK   0.65f
+#define JUMP_WEAK_BPM 10.0f
 /* Seconds a different rate with no tracked peak must persist before it shows. */
 #define JUMP_S 5
 /* Seconds the shortest-lag pick may disagree with a tracked peak before it wins. */
@@ -722,6 +731,11 @@ static void estimate(struct hr_estimate *out)
 	float curvature = acf[lag - 1] - 2.0f * acf[lag] + acf[lag + 1];
 	float offset = curvature < 0.0f ? 0.5f * (acf[lag - 1] - acf[lag + 1]) / curvature : 0.0f;
 	float bpm = lag_to_bpm((float)lag + offset);
+
+	if (last_bpm > 0.0f && best < Q_JUMP_WEAK && fabsf(bpm - last_bpm) > JUMP_WEAK_BPM) {
+		report_bad(out);
+		return;
+	}
 
 	history[history_idx % MEDIAN_SIZE] = bpm;
 	history_idx++;

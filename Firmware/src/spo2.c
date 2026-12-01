@@ -157,6 +157,24 @@ LOG_MODULE_REGISTER(spo2, LOG_LEVEL_INF);
  */
 #define RATIO_MAX_RESULT 1.0f
 
+/*
+ * A measurement is reported only at this quality or more (share of measured
+ * windows used, times the pooled red/IR correlation). In the fitted enclosure
+ * on 1 Dec, 98% came from 4 of 12 windows with red and IR often out of step
+ * (quality 29), three minutes after a consistent 91% (quality 62); every
+ * bare-board check had 82 or more.
+ */
+#define MIN_REPORT_QUALITY 40
+
+/*
+ * The SpO2 shown is the median R of the last RECENT_CHECKS good checks within
+ * RECENT_MS, so one check that read high or low does not swing the app's value.
+ * Each check's own R is still printed and pooled; the median needs no extra
+ * light. A real, lasting change shows once it is in two of the three.
+ */
+#define RECENT_CHECKS 3
+#define RECENT_MS     (90 * 60 * 1000)
+
 /* Band-pass as in heart_rate.c: 2x high-pass 0.9 Hz, low-pass 3 Hz, at 100 Hz. */
 struct biquad {
 	float b0, b1, b2, a1, a2;
@@ -305,6 +323,12 @@ static bool waiting_reported;
  */
 #define NO_PULSE_WAIT_MS (60 * 1000)
 static int64_t waiting_since_ms;
+
+/* The last good checks' R and when, newest at recent_idx - 1. Main loop only. */
+static float recent_r[RECENT_CHECKS];
+static int64_t recent_ms[RECENT_CHECKS];
+static int recent_count;
+static int recent_idx;
 
 /* Shared with other threads. */
 static atomic_t requested;
@@ -564,6 +588,38 @@ static float spo2_from_ratio(float r)
 	return (APP_SPO2_CAL_A * r + APP_SPO2_CAL_B) * r + APP_SPO2_CAL_C;
 }
 
+/*
+ * Add a good check's R and return the median R of the recent good checks (see
+ * RECENT_CHECKS), the R the shown SpO2 comes from.
+ */
+static float recent_median(float ratio, int64_t now)
+{
+	float use[RECENT_CHECKS];
+	int n = 0;
+
+	recent_r[recent_idx] = ratio;
+	recent_ms[recent_idx] = now;
+	recent_idx = (recent_idx + 1) % RECENT_CHECKS;
+	if (recent_count < RECENT_CHECKS) {
+		recent_count++;
+	}
+
+	for (int i = 0; i < recent_count; i++) {
+		if (now - recent_ms[i] <= RECENT_MS) {
+			use[n++] = recent_r[i];
+		}
+	}
+
+	float med = median(use, n);
+
+	if (n > 1) {
+		printk("  SpO2: this check R %d.%03d, shown from the median of %d checks, R %d.%03d\n",
+		       (int)ratio, (int)(ratio * 1000.0f) % 1000, n, (int)med,
+		       (int)(med * 1000.0f) % 1000);
+	}
+	return med;
+}
+
 /* End the measurement: red LED off, result stored, next one scheduled. */
 static void finish(enum spo2_status status, float ratio, uint8_t quality)
 {
@@ -582,7 +638,8 @@ static void finish(enum spo2_status status, float ratio, uint8_t quality)
 	result.status = status;
 	result.ratio_milli = ratio > 0.0f ? (uint16_t)MIN(ratio * 1000.0f + 0.5f, 65535.0f) : 0;
 	if (status == SPO2_STATUS_OK) {
-		float spo2 = CLAMP(spo2_from_ratio(ratio), (float)SPO2_MIN_PERCENT,
+		float shown_r = recent_median(ratio, now);
+		float spo2 = CLAMP(spo2_from_ratio(shown_r), (float)SPO2_MIN_PERCENT,
 				   (float)SPO2_MAX_PERCENT);
 
 		result.percent = (uint8_t)(spo2 + 0.5f);
@@ -847,6 +904,13 @@ static void conclude(void)
 
 	/* Share of measured windows that were used, times how well red and IR matched. */
 	float quality = 100.0f * (float)agree / (float)window_index * corr;
+
+	if (quality < MIN_REPORT_QUALITY) {
+		printk("  SpO2 R %d.%03d from too few matching windows (quality %d), not reported\n",
+		       (int)r, (int)(r * 1000.0f) % 1000, (int)quality);
+		finish(SPO2_STATUS_UNSTABLE, r, 0);
+		return;
+	}
 
 	finish(SPO2_STATUS_OK, r, (uint8_t)CLAMP(quality + 0.5f, 0.0f, 100.0f));
 }

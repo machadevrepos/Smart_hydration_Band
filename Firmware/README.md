@@ -538,6 +538,25 @@ band reads R 0.32-0.45 in a good fit:
   -45.060 R² + 30.354 R + 94.845: peaks at R 0.34 and stays at 99-100% up to R
   0.47, so sessions at R 0.43 showed 100%.
 
+Since then the same wearer read R 0.60-0.66 on the bare board (93-94%) and
+0.34-0.76 in the fitted enclosure (91-98% from checks minutes apart), so the
+line reads low for this wearer and the enclosure moves R further: it needs a
+reference, not another guess. `tools/spo2_calibrate.py` does the fit: run
+checks with a fingertip oximeter on the same arm, note its reading during each,
+and give it the RTT log and the readings (its header explains). With 3-5 pairs
+at rest it fits the offset C and keeps the slope; with 6 or more over 4% or
+more, the line. It prints the `#define` lines and the error against the
+oximeter, and warns when the band's R is too unsteady (over 2% RMS) to
+calibrate.
+
+**Reporting rules.** A check is reported only at quality 40 or more (share of
+measured windows used, times the pooled red/IR correlation; every bare-board
+check had 82 or more, while a fitted-enclosure 98% came from 4 of 12 windows,
+quality 29). The SpO2 shown is the median R of the last three good checks
+within 90 minutes, so one check that reads high or low does not swing the app
+(RTT: `this check R ..., shown from the median of N checks`); a lasting change
+shows once it is in two of the three.
+
 Replace the interim line with a fit against a fingertip oximeter, done in the
 enclosure. The quickest check is a one-point offset: wear a fingertip oximeter
 on the same arm, take 3-4 readings side by side, and if the band reads
@@ -601,6 +620,11 @@ When the pulse is too weak it reports `--` rather than a wrong value. A 70 to
 140 bpm ramp lags by about 5 bpm because of the window. This is not a wrist
 accuracy result; validate against a chest strap or ECG. Arm movement is not
 handled yet; that needs the BMI270.
+
+**Weak-signal jumps.** With the 8 s quality under 65, an estimate more than
+10 bpm from the shown rate is not taken: the shown rate is held as for poor
+signal (up to 15 s). In the fitted enclosure an SpO2 check's red LED period
+showed 86 bpm falling to 68-69 at quality 58 for 15 s, then back to 85-88.
 
 **Weak-pulse fallback (the enclosure).** When the 8 s estimate finds no
 rhythm, a 16 s spectral estimate is tried before reporting no reading: over
