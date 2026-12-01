@@ -30,7 +30,8 @@ LOG_MODULE_REGISTER(daily_steps, LOG_LEVEL_INF);
 
 #define STORAGE_KEY    "steps_day"
 #define SAVE_PERIOD_MS (60 * 1000)
-#define SAVER_STACK    1024
+/* Settings saves go deeper than the data log's raw NVS writes (1024 there). */
+#define SAVER_STACK    1536
 #define SAVER_PRIO     10
 
 /* What is saved. day is the local day number (wall_clock_local_day()), 0 if not known. */
