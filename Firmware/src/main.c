@@ -385,6 +385,9 @@ static void format_rate(const struct contact *contact, const struct hr_status *s
 		if (hr->held) {
 			snprintk(status_text, sizeof(status_text),
 				 "signal unsure (%d), holding last value", hr->quality);
+		} else if (hr->spectral) {
+			snprintk(status_text, sizeof(status_text), "weak signal, 16 s estimate (%d)",
+				 hr->quality);
 		} else {
 			snprintk(status_text, sizeof(status_text), "signal %s (%d)",
 				 quality_word(hr->quality), hr->quality);
@@ -621,11 +624,16 @@ static void poll_heart_rate(struct max30101_sample *samples, int max, struct rat
  * acceleration is read only while SpO2 wants it: during a measurement, and while
  * a due check waits for a still wrist.
  */
-static void run_spo2(const struct contact *contact, const struct hr_status *st)
+static void run_spo2(const struct contact *contact, const struct hr_status *st, float sample_hz)
 {
+	bool reading = st->have_estimate && st->hr.bpm > 0;
 	struct spo2_inputs in = {
 		.contact = st->sensor_ok && st->read_errors == 0 && contact->on,
 		.pulse_quality = (st->have_estimate && !st->hr.settling) ? st->hr.quality : 0,
+		/* A held value is still the rate of moments ago, close enough to lock onto. */
+		.pulse_bpm = reading ? st->hr.bpm : 0,
+		.pulse_spectral = reading && st->hr.spectral && !st->hr.held,
+		.sample_hz = sample_hz > 0.0f ? sample_hz : (float)MAX30101_SAMPLE_RATE_HZ,
 	};
 	unsigned int secs = (unsigned int)(k_uptime_get() / 1000);
 	struct spo2_result res;
@@ -787,7 +795,7 @@ int main(void)
 			poll_heart_rate(samples, ARRAY_SIZE(samples), &rate, &contact, &status);
 		}
 
-		run_spo2(&contact, &status);
+		run_spo2(&contact, &status, rate.hz);
 
 		if (button_ok && button_pressed()) {
 			button_presses++;

@@ -30,6 +30,9 @@
  *    also strong. A rate far from the previous one must persist before it is
  *    shown. Parabolic interpolation refines the lag.
  * 5. Median of the last 3 estimates.
+ *
+ * When step 3 finds no rhythm, a 16 s spectral estimate is tried before
+ * reporting no reading (see "Long-window fallback" below).
  */
 
 #if HR_SAMPLE_RATE_HZ != 100
@@ -357,16 +360,294 @@ static int find_tracked_lag(float best)
 	return tracked;
 }
 
+/*
+ * Long-window fallback for a weak pulse (in the enclosure the IR pulse is about
+ * a sixth of the bare board's). The 8 s autocorrelation above needs the pulse
+ * to stand out sample by sample; over 16 s a steady heartbeat gathers into one
+ * narrow line of the spectrum while noise spreads over all of them, so a much
+ * weaker pulse can be found. It runs only when the 8 s estimate finds no
+ * rhythm, on the same filtered signal decimated again to 25 Hz.
+ *
+ * The power of each 1/32 Hz bin from 0.81 to 3 Hz (49-180 bpm) comes from a
+ * Goertzel filter over the Hann-windowed 16 s. A line counts by its height over
+ * the median of the bins 5-14 away on either side (a local floor, since drift
+ * makes the floor slope across the band). Tuned on synthetic signals with the
+ * enclosure's 8 s quality (about 0.25, Docs/With_Enclosure.txt):
+ *
+ * - Finding a rate: a line SPEC_ACQ_SNR above its floor for SPEC_ACQ_AGREE
+ *   seconds in a row, within SPEC_AGREE_BPM. With no pulse at all this
+ *   reported 0.1% of seconds; it found a 40 ppm pulse 43% of the time and
+ *   30 ppm 10% (the 8 s estimate: about 20% and 3%).
+ * - Following a rate: within SPEC_TRACK_S of the last reading (either
+ *   estimate), the best line within SPEC_TRACK_BPM of it at SPEC_TRACK_SNR for
+ *   SPEC_TRACK_AGREE seconds: 87% at 40 ppm, 43% at 30 ppm, 33% at 25 ppm. A
+ *   false report then fell near the true rate 1.5% of seconds.
+ *
+ * Synthetic noise is not the enclosure's: check these on a raw recording from
+ * it (tools/raw_analyze.py shows the same estimate) before relying on them.
+ */
+#define LONG_DEC         2
+#define LONG_FS          (FS_DEC / LONG_DEC)
+#define LONG_S           16
+#define LONG_LEN         (LONG_S * LONG_FS)
+/* Bins in 1/32 Hz: 26/32 = 0.81 Hz (49 bpm) to 96/32 = 3 Hz (180 bpm). */
+#define SPEC_BIN_PER_HZ  32
+#define SPEC_BIN_LO      26
+#define SPEC_BIN_HI      96
+#define SPEC_BINS        (SPEC_BIN_HI - SPEC_BIN_LO + 1)
+/* The floor of a line: bins more than SPEC_EXCL and up to SPEC_EXCL + SPEC_REF away. */
+#define SPEC_EXCL        4
+#define SPEC_REF         10
+#define SPEC_REF_MIN     8
+#define SPEC_ACQ_SNR     20.0f
+#define SPEC_ACQ_AGREE   5
+#define SPEC_TRACK_SNR   12.0f
+#define SPEC_TRACK_AGREE 3
+#define SPEC_TRACK_BPM   10.0f
+#define SPEC_TRACK_S     30
+#define SPEC_AGREE_BPM   6.0f
+/* A line at half the frequency this strong is the rate; the found one its harmonic. */
+#define SPEC_HALF_FRAC   0.35f
+
+#define TWO_PI 6.28318531f
+
+_Static_assert(LONG_LEN <= WINDOW_LEN, "The 16 s window reuses the 8 s scratch buffer");
+_Static_assert(SPEC_ACQ_AGREE >= SPEC_TRACK_AGREE, "Agreement buffer sized for acquisition");
+
+/* Filtered signal at 25 Hz, the last 16 s, once the filters have settled. */
+static float long_ring[LONG_LEN];
+static int long_idx;
+static int long_count;
+static int long_dec;
+static float spec_power[SPEC_BINS];
+/* The last few qualifying spectral rates, newest last, and how many in a row. */
+static float spec_recent[SPEC_ACQ_AGREE];
+static int spec_recent_n;
+/* The last reading from either estimate, and seconds since, for following it. */
+static float ref_bpm;
+static int ref_age = SPEC_TRACK_S + 1;
+
+static float bin_to_bpm(float bin)
+{
+	/* Bins are at the nominal rate; the sensor's clock runs fs_dec / FS_DEC of it. */
+	return bin / SPEC_BIN_PER_HZ * 60.0f * (fs_dec / FS_DEC);
+}
+
+static float median_small(float *v, int n)
+{
+	for (int i = 1; i < n; i++) {
+		float x = v[i];
+		int j = i;
+
+		while (j > 0 && v[j - 1] > x) {
+			v[j] = v[j - 1];
+			j--;
+		}
+		v[j] = x;
+	}
+	return v[n / 2];
+}
+
+/* Power of every bin over the last 16 s, into spec_power. Uses window[] as scratch. */
+static void compute_spectrum(void)
+{
+	float mean = 0.0f;
+
+	for (int i = 0; i < LONG_LEN; i++) {
+		window[i] = long_ring[(long_idx + i) % LONG_LEN];
+		mean += window[i];
+	}
+	mean /= LONG_LEN;
+
+	for (int i = 0; i < LONG_LEN; i++) {
+		float hann = 0.5f - 0.5f * cosf(TWO_PI * i / (LONG_LEN - 1));
+
+		window[i] = (window[i] - mean) * hann;
+	}
+
+	for (int b = 0; b < SPEC_BINS; b++) {
+		float hz = (float)(SPEC_BIN_LO + b) / SPEC_BIN_PER_HZ;
+		float coeff = 2.0f * cosf(TWO_PI * hz / LONG_FS);
+		float s1 = 0.0f;
+		float s2 = 0.0f;
+
+		for (int i = 0; i < LONG_LEN; i++) {
+			float s0 = window[i] + coeff * s1 - s2;
+
+			s2 = s1;
+			s1 = s0;
+		}
+		spec_power[b] = s1 * s1 + s2 * s2 - coeff * s1 * s2;
+	}
+}
+
+/* A line's height over its local floor, or 0 if it is not a local maximum. */
+static float line_snr(int b)
+{
+	float ref[2 * SPEC_REF];
+	int n = 0;
+
+	if (b < 1 || b >= SPEC_BINS - 1 || spec_power[b] <= spec_power[b - 1] ||
+	    spec_power[b] < spec_power[b + 1]) {
+		return 0.0f;
+	}
+	for (int d = SPEC_EXCL + 1; d <= SPEC_EXCL + SPEC_REF; d++) {
+		if (b - d >= 0) {
+			ref[n++] = spec_power[b - d];
+		}
+		if (b + d < SPEC_BINS) {
+			ref[n++] = spec_power[b + d];
+		}
+	}
+	if (n < SPEC_REF_MIN) {
+		return 0.0f;
+	}
+
+	float ref_floor = median_small(ref, n);
+
+	return ref_floor > 0.0f ? spec_power[b] / ref_floor : 0.0f;
+}
+
+/*
+ * The best line (near around_bpm if it is non-zero) and its height over its
+ * floor. Returns false if there is no line at all.
+ */
+static bool spectral_line(float around_bpm, float *bpm, float *snr)
+{
+	int best = -1;
+	float best_snr = 0.0f;
+
+	compute_spectrum();
+
+	for (int b = 1; b < SPEC_BINS - 1; b++) {
+		if (around_bpm > 0.0f &&
+		    fabsf(bin_to_bpm((float)(SPEC_BIN_LO + b)) - around_bpm) > SPEC_TRACK_BPM) {
+			continue;
+		}
+
+		float r = line_snr(b);
+
+		if (r > best_snr) {
+			best_snr = r;
+			best = b;
+		}
+	}
+	if (best < 0) {
+		return false;
+	}
+
+	/* Finding a new rate: a strong line at half the frequency is the rate itself. */
+	if (around_bpm <= 0.0f) {
+		for (int b = 1; b < SPEC_BINS - 1; b++) {
+			if (abs(2 * (SPEC_BIN_LO + b) - (SPEC_BIN_LO + best)) <= 4 &&
+			    spec_power[b] >= SPEC_HALF_FRAC * spec_power[best] && line_snr(b) > 0.0f) {
+				best = b;
+				break;
+			}
+		}
+	}
+
+	/* Parabolic interpolation on the log power. */
+	float offset = 0.0f;
+
+	if (best > 0 && best < SPEC_BINS - 1 && spec_power[best - 1] > 0.0f &&
+	    spec_power[best + 1] > 0.0f) {
+		float a = logf(spec_power[best - 1]);
+		float c = logf(spec_power[best]);
+		float e = logf(spec_power[best + 1]);
+		float den = a - 2.0f * c + e;
+
+		offset = den < 0.0f ? 0.5f * (a - e) / den : 0.0f;
+	}
+
+	*bpm = bin_to_bpm((float)(SPEC_BIN_LO + best) + offset);
+	*snr = best_snr;
+	return true;
+}
+
+/*
+ * When the 8 s estimate finds no rhythm: a reading from the 16 s spectrum if it
+ * qualifies (see above). Returns true if it filled *out.
+ */
+static bool spectral_reading(struct hr_estimate *out)
+{
+	bool tracking = ref_bpm > 0.0f && ref_age <= SPEC_TRACK_S;
+	float bpm;
+	float snr;
+
+	if (long_count < LONG_LEN ||
+	    !spectral_line(tracking ? ref_bpm : 0.0f, &bpm, &snr) ||
+	    snr < (tracking ? SPEC_TRACK_SNR : SPEC_ACQ_SNR)) {
+		spec_recent_n = 0;
+		return false;
+	}
+
+	/* Keep the newest SPEC_ACQ_AGREE rates, newest last. */
+	for (int i = 1; i < SPEC_ACQ_AGREE; i++) {
+		spec_recent[i - 1] = spec_recent[i];
+	}
+	spec_recent[SPEC_ACQ_AGREE - 1] = bpm;
+	if (spec_recent_n < SPEC_ACQ_AGREE) {
+		spec_recent_n++;
+	}
+
+	int need = tracking ? SPEC_TRACK_AGREE : SPEC_ACQ_AGREE;
+
+	if (spec_recent_n < need) {
+		return false;
+	}
+
+	float lo = bpm;
+	float hi = bpm;
+
+	for (int i = SPEC_ACQ_AGREE - need; i < SPEC_ACQ_AGREE; i++) {
+		lo = fminf(lo, spec_recent[i]);
+		hi = fmaxf(hi, spec_recent[i]);
+	}
+	if (hi - lo > SPEC_AGREE_BPM) {
+		return false;
+	}
+
+	/* A spectral rate far from the shown one starts a new median. */
+	if (last_bpm > 0.0f && fabsf(bpm - last_bpm) > TRACK_BPM) {
+		restart_tracking();
+	}
+	history[history_idx % MEDIAN_SIZE] = bpm;
+	history_idx++;
+	if (history_count < MEDIAN_SIZE) {
+		history_count++;
+	}
+
+	last_bpm = median_history();
+	bad_count = 0;
+	ref_bpm = last_bpm;
+	ref_age = 0;
+
+	out->bpm = (int)(last_bpm + 0.5f);
+	out->held = false;
+	out->spectral = true;
+	return true;
+}
+
 static void estimate(struct hr_estimate *out)
 {
 	float best = compute_acf(&out->settling);
 
 	out->quality = quality_percent(best);
+	out->spectral = false;
+	if (ref_age <= SPEC_TRACK_S) {
+		ref_age++;
+	}
 
 	if (out->settling || best < (last_bpm > 0.0f ? Q_MIN : Q_START)) {
+		/* Placement still settling is not a weak pulse: no fallback then. */
+		if (!out->settling && spectral_reading(out)) {
+			return;
+		}
 		report_bad(out);
 		return;
 	}
+	spec_recent_n = 0;
 
 	/* Shortest lag with a peak close to the best. */
 	int pick = 0;
@@ -424,6 +705,8 @@ static void estimate(struct hr_estimate *out)
 
 	last_bpm = median_history();
 	bad_count = 0;
+	ref_bpm = last_bpm;
+	ref_age = 0;
 
 	out->bpm = (int)(last_bpm + 0.5f);
 	out->held = false;
@@ -451,6 +734,13 @@ void heart_rate_init(void)
 	restart_tracking();
 	last_bpm = 0.0f;
 	bad_count = 0;
+
+	long_idx = 0;
+	long_count = 0;
+	long_dec = 0;
+	spec_recent_n = 0;
+	ref_bpm = 0.0f;
+	ref_age = SPEC_TRACK_S + 1;
 }
 
 void heart_rate_set_sample_rate(float hz)
@@ -483,6 +773,16 @@ bool heart_rate_process(int32_t sample, struct hr_estimate *out)
 
 	ring[ring_idx] = filtered;
 	ring_idx = (ring_idx + 1) % WINDOW_LEN;
+
+	/* The 16 s buffer at 25 Hz, from once the filters have settled. */
+	if (ready_count >= SETTLE_LEN && ++long_dec >= LONG_DEC) {
+		long_dec = 0;
+		long_ring[long_idx] = filtered;
+		long_idx = (long_idx + 1) % LONG_LEN;
+		if (long_count < LONG_LEN) {
+			long_count++;
+		}
+	}
 
 	/* Wait for the filter to settle and the window to fill, then estimate once a second. */
 	if (ready_count < WINDOW_LEN + SETTLE_LEN) {

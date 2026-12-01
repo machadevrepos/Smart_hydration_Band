@@ -415,9 +415,26 @@ under 65 on average over the window (no clear pulse; `pulse too small` when the
 IR pulse is also under 150 ppm), red and IR pulses that correlate under 0.70,
 or R outside 0.02-1.84. A failed check is reported to the app as movement only
 when most windows moved or had a normal-sized pulse without a clear rhythm (the
-band shifting); mostly small or weak pulses report `pulse too weak`. Measuring stops at six good
-windows, at twelve windows, or early when the wrist keeps moving (fewer than
-two good of the first five, or four good no longer reachable).
+band shifting); mostly small or weak pulses report `pulse too weak`. Measuring
+stops at six good windows, at twelve windows, or early when the wrist keeps
+moving (fewer than two good of the first five, or four good no longer
+reachable).
+
+**Pulse-locked windows (the enclosure).** A window without a clear pulse is
+still good if, at the heart rate being shown (from either heart-rate
+estimate), the IR line stands 4 times above IR 0.5 Hz either side, red moves in
+step with IR there (coherence 0.8), and that IR pulse is 40 ppm or more. Its R
+is then red against IR in that one DFT bin, so movement and light reflected by
+the enclosure, which swing red and IR together (R near 1) mostly at other
+frequencies, drop out. A measurement with any such window pools all its windows
+this way (`pooled at the heart rate` in the summary), and each window prints a
+second line, `at the heart rate: R ..., IR ... ppm, ... x the noise, red/IR
+...%`. A due check also starts on a live 16 s heart-rate reading, not only on
+quality 65. On synthetic signals at the enclosure's level, R came within 0.05
+(under 1% SpO2) of the truth from a 40 ppm pulse, but 0.13 high (about 2% low
+SpO2) at 30 ppm, hence the 40 ppm floor. Check it on a raw recording and
+against a fingertip oximeter in the enclosure (`lock_R` in
+`tools/raw_analyze.py`).
 
 With at least four good windows within 30% of their median R, those windows are
 pooled into one fit of red against IR, giving the final R, and SpO2 comes from
@@ -548,6 +565,23 @@ When the pulse is too weak it reports `--` rather than a wrong value. A 70 to
 accuracy result; validate against a chest strap or ECG. Arm movement is not
 handled yet; that needs the BMI270.
 
+**Weak-pulse fallback (the enclosure).** When the 8 s estimate finds no
+rhythm, a 16 s spectral estimate is tried before reporting no reading: over
+16 s a steady heartbeat gathers into one narrow line of the spectrum while
+noise spreads over all of them, so a much weaker pulse can be found. The
+signal is decimated again to 25 Hz, Hann-windowed, and the power of each
+1/32 Hz bin from 0.81 to 3 Hz (49-180 bpm) taken with a Goertzel filter; a line
+counts by its height over the median of the bins 5-14 away (a local floor, since
+drift makes the floor slope). A new rate needs a line 20 times its floor for 5
+seconds in a row within 6 bpm; within 30 s of a reading, the line within 10 bpm
+of it needs 12 times its floor for 3 seconds. The status line then shows
+`weak signal, 16 s estimate (q)` with the 8 s quality. On synthetic signals
+matched to the enclosure's 8 s quality (about 0.25), with no pulse at all it
+reported 0.1% of seconds; it found a 40 ppm pulse 43% of the time (87% once
+following a rate) and 30 ppm 10% (43%), where the 8 s estimate managed about
+20% and 3%. Synthetic noise is not the enclosure's: check it on a raw recording
+(`tools/raw_analyze.py` shows `spec_bpm` and `snr`) before relying on it.
+
 ## Raw recordings
 
 To see what the sensor actually picks up (the bare board against the enclosure,
@@ -645,10 +679,20 @@ against `Docs/With_Enclosure.txt`:
 More light reaches the photodiode in the enclosure but about six times less of
 it has been through blood: LED light reflects off the enclosure (the window or
 its inner surfaces) straight into the photodiode, and less couples into the
-skin and back. No firmware setting makes that up. The IR range is nearly full,
+skin and back. No sensor setting makes that up: the IR range is nearly full,
 the LED is near its maximum, and 4x averaging is the most the 411 us pulse
-allows: together at most about 1.3x more pulse. Accepting weaker windows would
-report the reflection and movement (R near 1, about 88% SpO2) as readings.
+allows, together at most about 1.3x more pulse. Simply accepting weaker windows
+would report the reflection and movement (R near 1, about 88% SpO2) as readings.
+
+The firmware now digs deeper instead, without lowering the bar for what counts
+as a pulse: heart rate falls back to a 16 s spectral estimate ("Weak-pulse
+fallback" under Heart-rate algorithm), and SpO2 accepts pulse-locked windows,
+red against IR at the heart rate only ("Pulse-locked windows" under SpO2). On
+synthetic signals at the enclosure's level these gave heart rate several times
+as often and SpO2 within about 1% from a 40 ppm pulse, but at 25-35 ppm
+readings stay sparse and SpO2 reads about 2% low, and these are not yet
+checked on the enclosure itself. They make the most of the signal; the
+enclosure changes below are still what brings it back to the bare-PCB level.
 
 What the enclosure needs, in order of effect:
 

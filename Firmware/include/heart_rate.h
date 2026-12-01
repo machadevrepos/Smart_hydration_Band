@@ -13,6 +13,11 @@ struct hr_estimate {
 	bool held;
 	/* True when the signal is still decaying after placement; no new reading. */
 	bool settling;
+	/*
+	 * True when bpm came from the 16 s spectral fallback (a weak pulse the 8 s
+	 * estimate could not see); quality is then the 8 s one, low.
+	 */
+	bool spectral;
 };
 
 /* Seconds of samples before the first estimate (window plus filter settling). */

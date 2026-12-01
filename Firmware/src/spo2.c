@@ -86,6 +86,29 @@ LOG_MODULE_REGISTER(spo2, LOG_LEVEL_INF);
  * for a rejection; it accepts nothing.
  */
 #define SMALL_PULSE_PI    0.00015f /* AC/DC, 150 ppm. */
+/*
+ * Pulse-locked windows, for a pulse too weak for the checks above (the
+ * enclosure). A window without a clear pulse is still good if, at the heart
+ * rate being shown (from either heart-rate estimate), the IR line stands
+ * NB_MIN_SNR above IR at NB_REF_HZ either side, red moves in step with IR
+ * there (coherence NB_MIN_COHERENCE), and that IR pulse is NB_MIN_PI or more.
+ * Its R is then taken at the heart rate only, red against IR in that one DFT
+ * bin, so movement and light reflected by the enclosure, which swing red and
+ * IR together (R near 1) mostly at other frequencies, drop out; a measurement
+ * with any such window pools all windows this way.
+ *
+ * On synthetic signals with the enclosure's quality this gave R within 0.05 of
+ * the truth (under 1% SpO2) from a 40 ppm pulse and up, but read 0.13 high
+ * (about 2% low SpO2) at 30 ppm whatever the thresholds, hence the 40 ppm
+ * floor. Check it on a raw recording from the enclosure, against a fingertip
+ * oximeter, before relying on it.
+ */
+#define NB_MIN_SNR        4.0f
+#define NB_MIN_COHERENCE  0.8f
+#define NB_MIN_PI         0.00004f /* AC/DC, 40 ppm. */
+#define NB_REF_HZ         0.5f
+#define NB_BAND_LO_HZ     0.75f
+#define NB_BAND_HI_HZ     3.2f
 #define MIN_PERFUSION   0.00002f /* AC/DC, 20 ppm. */
 #define MAX_MOTION_MG   100      /* Largest swing on any axis within a window. */
 /* Valid R range, as in the RF algorithm (0.02-1.84). */
@@ -191,18 +214,44 @@ static struct {
 	/* Heart-rate quality over the window: sum and number of main loop passes. */
 	int32_t pulse_quality_sum;
 	int32_t pulse_quality_passes;
+	/*
+	 * Pulse-locked sums (see NB_* above): red and IR at the heart rate, and IR
+	 * at the reference frequencies either side ([1] and [2]), as complex
+	 * DFT terms, with the phase rotators that produce them.
+	 */
+	bool nb_on;
+	bool nb_ref_ok[3];
+	int nb_refs;
+	double nb_red_re;
+	double nb_red_im;
+	double nb_ir_re[3];
+	double nb_ir_im[3];
+	float rot_c[3];
+	float rot_s[3];
+	float step_c[3];
+	float step_s[3];
 } acc;
 
 /*
  * Each good window: its R, and its DC-normalized sums (red x IR, IR^2, red^2,
- * pulse parts only) so the windows can be pooled into one estimate.
+ * pulse parts only) so the windows can be pooled into one estimate: the
+ * broadband ones, and the pulse-locked ones when the heart rate was known.
  */
 static struct {
 	float ratio;
 	double sxy;
 	double sxx;
 	double syy;
+	bool nb_valid;
+	bool locked;
+	double nxy;
+	double nxx;
+	double nyy;
 } good[MAX_WINDOWS];
+
+/* Heart rate in cycles per sample and the sample rate, from the last pass. */
+static float pulse_cycles_now;
+static float sample_hz_now = MAX30101_SAMPLE_RATE_HZ;
 static int good_windows;
 static int rejects[REJECT_COUNT];
 
@@ -317,7 +366,8 @@ static bool good_moment(const struct spo2_inputs *in, int64_t now)
 	bool still = !accel_seen_ever || now - last_accel_ms > ACCEL_STALE_MS ||
 		     now - still_since_ms >= STILL_MS;
 
-	return still && in->pulse_quality >= MIN_PULSE_QUALITY;
+	/* A clear pulse, or a live rate from the 16 s fallback to lock the windows onto. */
+	return still && (in->pulse_quality >= MIN_PULSE_QUALITY || in->pulse_spectral);
 }
 
 void spo2_init(bool ok)
@@ -366,6 +416,68 @@ static void clear_sums(void)
 	acc.accel_seen = false;
 	acc.pulse_quality_sum = 0;
 	acc.pulse_quality_passes = 0;
+	acc.nb_on = false;
+}
+
+/*
+ * At the start of a window: lock onto the heart rate shown now, if any, and
+ * the reference frequencies NB_REF_HZ either side that lie in the pass band.
+ */
+static void nb_start(void)
+{
+	float hz[3];
+
+	acc.nb_on = pulse_cycles_now > 0.0f;
+	if (!acc.nb_on) {
+		return;
+	}
+
+	hz[0] = pulse_cycles_now * sample_hz_now;
+	hz[1] = hz[0] - NB_REF_HZ;
+	hz[2] = hz[0] + NB_REF_HZ;
+	acc.nb_refs = 0;
+	acc.nb_red_re = 0.0;
+	acc.nb_red_im = 0.0;
+
+	for (int k = 0; k < 3; k++) {
+		float w = 2.0f * 3.14159265f * hz[k] / sample_hz_now;
+
+		acc.nb_ref_ok[k] = k == 0 || (hz[k] >= NB_BAND_LO_HZ && hz[k] <= NB_BAND_HI_HZ);
+		if (k > 0 && acc.nb_ref_ok[k]) {
+			acc.nb_refs++;
+		}
+		acc.nb_ir_re[k] = 0.0;
+		acc.nb_ir_im[k] = 0.0;
+		acc.rot_c[k] = 1.0f;
+		acc.rot_s[k] = 0.0f;
+		acc.step_c[k] = cosf(w);
+		acc.step_s[k] = sinf(w);
+	}
+}
+
+/* One sample's pulse parts into the pulse-locked sums, then advance the phases. */
+static void nb_add(float red_ac, float ir_ac)
+{
+	if (!acc.nb_on) {
+		return;
+	}
+
+	acc.nb_red_re += (double)red_ac * acc.rot_c[0];
+	acc.nb_red_im -= (double)red_ac * acc.rot_s[0];
+
+	for (int k = 0; k < 3; k++) {
+		if (!acc.nb_ref_ok[k]) {
+			continue;
+		}
+
+		float c = acc.rot_c[k];
+		float s = acc.rot_s[k];
+
+		acc.nb_ir_re[k] += (double)ir_ac * c;
+		acc.nb_ir_im[k] -= (double)ir_ac * s;
+		acc.rot_c[k] = c * acc.step_c[k] - s * acc.step_s[k];
+		acc.rot_s[k] = s * acc.step_c[k] + c * acc.step_s[k];
+	}
 }
 
 static int set_red(uint8_t pa)
@@ -487,6 +599,34 @@ static void close_window(void)
 				    : 0;
 	enum reject why = REJECT_NONE;
 
+	/* Pulse-locked: red and IR at the heart rate, IR noise at the references. */
+	bool nb_valid = acc.nb_on && acc.nb_refs > 0;
+	double p_ir = acc.nb_ir_re[0] * acc.nb_ir_re[0] + acc.nb_ir_im[0] * acc.nb_ir_im[0];
+	double p_red = acc.nb_red_re * acc.nb_red_re + acc.nb_red_im * acc.nb_red_im;
+	double cross = acc.nb_red_re * acc.nb_ir_re[0] + acc.nb_red_im * acc.nb_ir_im[0];
+	double p_noise = 0.0;
+	float nb_snr = 0.0f;
+	float nb_coh = 0.0f;
+	float nb_ratio = 0.0f;
+	float nb_pi = 0.0f;
+	bool locked = false;
+
+	if (nb_valid) {
+		for (int k = 1; k < 3; k++) {
+			if (acc.nb_ref_ok[k]) {
+				p_noise += acc.nb_ir_re[k] * acc.nb_ir_re[k] +
+					   acc.nb_ir_im[k] * acc.nb_ir_im[k];
+			}
+		}
+		p_noise /= acc.nb_refs;
+		nb_snr = p_noise > 0.0 ? (float)(p_ir / p_noise) : 0.0f;
+		nb_coh = (p_ir > 0.0 && p_red > 0.0) ? (float)(cross / sqrt(p_ir * p_red)) : 0.0f;
+		nb_ratio = (p_ir > 0.0 && dc_red > 0.0f) ? (float)(cross / p_ir) * dc_ir / dc_red
+							  : 0.0f;
+		/* A sine of amplitude A gives |X| = A n / 2, so its RMS is sqrt(2) |X| / n. */
+		nb_pi = dc_ir > 0.0f ? sqrtf((float)(2.0 * p_ir)) / (n * dc_ir) : 0.0f;
+	}
+
 	if (acc.accel_seen) {
 		int range = 0;
 
@@ -502,7 +642,11 @@ static void close_window(void)
 		   pi_red < MIN_PERFUSION || pi_ir < MIN_PERFUSION) {
 		why = REJECT_WEAK;
 	} else if (pulse_quality < MIN_PULSE_QUALITY) {
-		why = pi_ir < SMALL_PULSE_PI ? REJECT_SMALL : REJECT_NO_PULSE;
+		locked = nb_valid && nb_snr >= NB_MIN_SNR && nb_coh >= NB_MIN_COHERENCE &&
+			 nb_pi >= NB_MIN_PI && nb_ratio >= RATIO_MIN && nb_ratio <= RATIO_MAX;
+		if (!locked) {
+			why = pi_ir < SMALL_PULSE_PI ? REJECT_SMALL : REJECT_NO_PULSE;
+		}
 	} else if (corr < MIN_CORRELATION || ratio < RATIO_MIN || ratio > RATIO_MAX) {
 		why = REJECT_UNSTABLE;
 	}
@@ -521,12 +665,19 @@ static void close_window(void)
 	       window_index + 1, (int)ratio, (int)(ratio * 1000.0f) % 1000, (int)ratio_rms,
 	       (int)(ratio_rms * 1000.0f) % 1000, (int)(pi_red * 1e6f), (int)(pi_ir * 1e6f),
 	       (int)(corr * 100.0f), pulse_quality, motion_mg, (int)dc_red, (int)dc_ir,
-	       why == REJECT_NONE       ? "good"
+	       why == REJECT_NONE       ? (locked ? "good, pulse-locked" : "good")
 	       : why == REJECT_MOTION   ? "rejected: movement"
 	       : why == REJECT_WEAK     ? "rejected: weak or out of range"
 	       : why == REJECT_NO_PULSE ? "rejected: no clear pulse"
 	       : why == REJECT_SMALL    ? "rejected: pulse too small"
 					: "rejected: red and IR differ");
+	if (nb_valid) {
+		float r = CLAMP(nb_ratio, 0.0f, 99.0f);
+
+		printk("    at the heart rate: R %d.%03d, IR %d ppm, %d x the noise, red/IR %d%%\n",
+		       (int)r, (int)(r * 1000.0f) % 1000, (int)(nb_pi * 1e6f), (int)MIN(nb_snr, 9999.0f),
+		       (int)(MAX(nb_coh, 0.0f) * 100.0f));
+	}
 
 	rejects[why]++;
 	if (why == REJECT_NONE && good_windows < MAX_WINDOWS) {
@@ -534,10 +685,15 @@ static void close_window(void)
 		double norm_xx = (double)dc_ir * dc_ir;
 		double norm_yy = (double)dc_red * dc_red;
 
-		good[good_windows].ratio = ratio;
+		good[good_windows].ratio = locked ? nb_ratio : ratio;
 		good[good_windows].sxy = acc.red_ir / norm_xy;
 		good[good_windows].sxx = acc.ir2 / norm_xx;
 		good[good_windows].syy = acc.red2 / norm_yy;
+		good[good_windows].nb_valid = nb_valid;
+		good[good_windows].locked = locked;
+		good[good_windows].nxy = cross / norm_xy;
+		good[good_windows].nxx = p_ir / norm_xx;
+		good[good_windows].nyy = p_red / norm_yy;
 		good_windows++;
 	}
 }
@@ -589,14 +745,30 @@ static void conclude(void)
 	double sxx = 0.0;
 	double syy = 0.0;
 	int agree = 0;
+	/* With any pulse-locked window, every window is pooled at the heart rate. */
+	bool use_nb = false;
 
 	for (int i = 0; i < good_windows; i++) {
-		if (fabsf(good[i].ratio - r_med) <= AGREE_FRACTION * r_med) {
+		use_nb = use_nb || good[i].locked;
+	}
+
+	for (int i = 0; i < good_windows; i++) {
+		if (fabsf(good[i].ratio - r_med) > AGREE_FRACTION * r_med) {
+			continue;
+		}
+		if (use_nb) {
+			if (!good[i].nb_valid) {
+				continue;
+			}
+			sxy += good[i].nxy;
+			sxx += good[i].nxx;
+			syy += good[i].nyy;
+		} else {
 			sxy += good[i].sxy;
 			sxx += good[i].sxx;
 			syy += good[i].syy;
-			agree++;
 		}
+		agree++;
 	}
 
 	float r = sxx > 0.0 ? (float)(sxy / sxx) : 0.0f;
@@ -605,11 +777,11 @@ static void conclude(void)
 	corr = MAX(corr, 0.0f);
 
 	/* The whole measurement on one line, for calibration notes. */
-	printk("  SpO2 summary: %d of %d windows good, %d pooled, R %d.%03d (median %d.%03d, "
+	printk("  SpO2 summary: %d of %d windows good, %d pooled%s, R %d.%03d (median %d.%03d, "
 	       "spread %d%%), corr %d%%\n",
-	       good_windows, window_index, agree, (int)r, (int)(r * 1000.0f) % 1000, (int)r_med,
-	       (int)(r_med * 1000.0f) % 1000, (int)(spread * 100.0f + 0.5f),
-	       (int)(corr * 100.0f));
+	       good_windows, window_index, agree, use_nb ? " at the heart rate" : "", (int)r,
+	       (int)(r * 1000.0f) % 1000, (int)r_med, (int)(r_med * 1000.0f) % 1000,
+	       (int)(spread * 100.0f + 0.5f), (int)(corr * 100.0f));
 
 	if (agree < MIN_GOOD_WINDOWS || r < RATIO_MIN || r > RATIO_MAX) {
 		finish(SPO2_STATUS_UNSTABLE, r_med, 0);
@@ -716,11 +888,16 @@ void spo2_add_sample(const struct max30101_sample *s)
 		float red_ac = filter_step(&red_filter, s->red);
 		float ir_ac = filter_step(&ir_filter, s->ir);
 
+		if (sample_count == 0) {
+			nb_start();
+		}
+
 		acc.dc_red += s->red;
 		acc.dc_ir += s->ir;
 		acc.red2 += (double)red_ac * red_ac;
 		acc.ir2 += (double)ir_ac * ir_ac;
 		acc.red_ir += (double)red_ac * ir_ac;
+		nb_add(red_ac, ir_ac);
 
 		if (++sample_count >= WINDOW_SAMPLES) {
 			close_window();
@@ -785,6 +962,8 @@ uint32_t spo2_process(const struct spo2_inputs *in)
 	uint32_t events;
 
 	track_stillness(in, now);
+	sample_hz_now = in->sample_hz > 0.0f ? in->sample_hz : (float)MAX30101_SAMPLE_RATE_HZ;
+	pulse_cycles_now = in->pulse_bpm > 0 ? (float)in->pulse_bpm / 60.0f / sample_hz_now : 0.0f;
 
 	if (red_off_pending && state == STATE_IDLE && now >= red_off_retry_ms) {
 		if (set_red(0) == 0) {

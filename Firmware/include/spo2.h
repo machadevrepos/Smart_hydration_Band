@@ -65,6 +65,12 @@ struct spo2_inputs {
 	 * rate), 0 when there is no estimate.
 	 */
 	int pulse_quality;
+	/* The heart rate being shown (held or not), 0 when there is none. */
+	int pulse_bpm;
+	/* True when that rate is a live reading from the 16 s spectral fallback. */
+	bool pulse_spectral;
+	/* The sensor's measured sample rate in Hz (its clock is a few percent off 100). */
+	float sample_hz;
 	/*
 	 * Acceleration, valid only if accel_ok. Wanted while spo2_wants_accel():
 	 * during a measurement, and while a scheduled one waits for a still wrist.
