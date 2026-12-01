@@ -78,6 +78,9 @@ BUILD_ASSERT(HR_SAMPLE_RATE_HZ == MAX30101_SAMPLE_RATE_HZ,
 #define IR_LEVEL_LOW  110000
 #define IR_CLIPPED    (MAX30101_FULL_SCALE - 100)
 #define IR_PA_MIN     0x30 /* 9.6 mA */
+#define IR_PA_MAX     0xFF /* 51 mA, the most the LED takes */
+/* The finest ADC range the auto-level uses (the devicetree range is 16384 nA). */
+#define IR_RANGE_MIN  8192
 #define IR_CHECK_MS   1000
 /* The status line says the IR LED was lowered for this long after it was. */
 #define IR_SHOW_MS    3000
@@ -87,10 +90,13 @@ struct contact {
 	int count;
 };
 
-/* Returns true when the contact state changes. */
-static bool contact_update(struct contact *c, int32_t ir)
+/*
+ * Returns true when the contact state changes. ir_min is APP_CONTACT_IR_MIN
+ * scaled by the IR auto-level's gain (update_contact_threshold()).
+ */
+static bool contact_update(struct contact *c, int32_t ir, int32_t ir_min)
 {
-	bool above = ir >= APP_CONTACT_IR_MIN;
+	bool above = ir >= ir_min;
 
 	if (above == c->on) {
 		c->count = 0;
@@ -136,6 +142,10 @@ struct hr_status {
 	/* IR LED auto-level (see IR_LEVEL_HIGH): current setting and this second's samples. */
 	uint8_t ir_pa;
 	uint8_t ir_pa_default;
+	uint16_t ir_range;
+	uint16_t ir_range_default;
+	/* The skin-contact threshold at the current IR gain. */
+	int32_t contact_ir_min;
 	int64_t ir_sum;
 	int ir_count;
 	bool ir_clipped;
@@ -434,7 +444,7 @@ static void format_rate(const struct contact *contact, const struct hr_status *s
 	} else if (st->read_errors != 0) {
 		snprintk(status_text, sizeof(status_text), "heart-rate sensor not responding");
 	} else if (st->ir_lowered_ms != 0 && now - st->ir_lowered_ms < IR_SHOW_MS) {
-		snprintk(status_text, sizeof(status_text), "IR at full scale, LED lowered");
+		snprintk(status_text, sizeof(status_text), "IR near full scale, level lowered");
 	} else if (!contact->on) {
 		snprintk(status_text, sizeof(status_text), "no skin contact");
 	} else if (!st->have_estimate) {
@@ -548,16 +558,35 @@ static void rate_meter_update(struct rate_meter *m, int count)
  * pushed IR to the ADC's full scale (262143) and kept it there, leaving no
  * pulse at all (Docs/enclosure_recording.log; 236-247k in an earlier fit). Once
  * a second, on the skin: if any IR sample was clipped, or the mean is above
- * IR_LEVEL_HIGH, the IR current drops by an eighth, down to IR_PA_MIN; below
- * IR_LEVEL_LOW it rises by an eighth, back up to the devicetree value at most.
- * The pulse scales with the light, so its share of the level (what heart rate
- * and SpO2 use) is kept. Each change restarts heart rate and ends an SpO2
+ * IR_LEVEL_HIGH, a finer ADC range is undone first, then the IR current drops by
+ * an eighth, down to IR_PA_MIN. Below IR_LEVEL_LOW the current rises by an
+ * eighth up to IR_PA_MAX, then the ADC range halves to IR_RANGE_MIN (twice the
+ * counts for the same light). The fully fitted enclosure gave only 84k at the
+ * devicetree 38 mA with a 4-count pulse (RTT log of 1 Dec, fitted), so a weak
+ * signal gets all the light and ADC resolution there is; 2 x IR_LEVEL_LOW is
+ * under IR_LEVEL_HIGH, so a range step cannot flip straight back. The skin-
+ * contact threshold scales with the gain (update_contact_threshold()). More
+ * light raises the pulse with it, so its share of the level is kept, but the
+ * pulse stands further above the sensor's own noise. Each change restarts heart rate and ends an SpO2
  * measurement in progress, like any break in the signal; with the wide band
  * between the two limits that happens only while finding the level.
  * The limits are with the other timings at the top of this file.
  */
 
-/* Once a second: lower or raise the IR LED current to keep IR off full scale. */
+/*
+ * Skin contact is judged on the raw IR level, which scales with the LED current
+ * and the ADC range. The threshold follows them, so a band taken off after the
+ * level was raised for a weak signal is still seen as off the wrist.
+ */
+static void update_contact_threshold(struct hr_status *st)
+{
+	float gain = (float)st->ir_pa / (float)st->ir_pa_default *
+		     (float)st->ir_range_default / (float)st->ir_range;
+
+	st->contact_ir_min = (int32_t)((float)APP_CONTACT_IR_MIN * gain);
+}
+
+/* Once a second: change the IR LED current and ADC range to keep IR in its band. */
 static void ir_level_check(struct hr_status *st, struct contact *contact)
 {
 	int64_t now = k_uptime_get();
@@ -579,30 +608,51 @@ static void ir_level_check(struct hr_status *st, struct contact *contact)
 		return;
 	}
 
+	uint16_t range = st->ir_range;
+
 	if (clipped || mean > IR_LEVEL_HIGH) {
-		pa = (uint8_t)MAX(pa - pa / 8, IR_PA_MIN);
-	} else if (mean < IR_LEVEL_LOW && pa < st->ir_pa_default) {
-		pa = (uint8_t)MIN(pa + pa / 8 + 1, st->ir_pa_default);
+		/* Too much light: undo a finer range first, then lower the current. */
+		if (range < st->ir_range_default) {
+			range = (uint16_t)(range * 2);
+		} else {
+			pa = (uint8_t)MAX(pa - pa / 8, IR_PA_MIN);
+		}
+	} else if (mean < IR_LEVEL_LOW) {
+		/* Too little: raise the current to its maximum, then use a finer range. */
+		if (pa < IR_PA_MAX) {
+			pa = (uint8_t)MIN(pa + pa / 8 + 1, IR_PA_MAX);
+		} else if (range > IR_RANGE_MIN) {
+			range = (uint16_t)(range / 2);
+		}
 	}
 
-	if (pa == st->ir_pa) {
+	if (pa == st->ir_pa && range == st->ir_range) {
 		return;
 	}
 
-	int ret = max30101_set_ir_current(pa);
+	int ret = pa != st->ir_pa ? max30101_set_ir_current(pa) : 0;
+
+	if (ret == 0 && range != st->ir_range) {
+		ret = max30101_set_adc_range(range);
+	}
+
 	unsigned int secs = (unsigned int)(now / 1000);
 
 	if (ret < 0) {
-		LOG_WRN("IR LED current not set (%d)", ret);
+		LOG_WRN("IR level not changed (%d)", ret);
 		return;
 	}
 
-	printk("  %02u:%02u   IR LED %u.%u mA (IR level %d%s), heart rate restarts\n", secs / 60,
-	       secs % 60, pa / 5, (pa * 2) % 10, (int)mean, clipped ? ", clipped" : "");
-	if (pa < st->ir_pa) {
+	printk("  %02u:%02u   IR LED %u.%u mA, ADC range %u nA (IR level %d%s), heart rate "
+	       "restarts\n",
+	       secs / 60, secs % 60, pa / 5, (pa * 2) % 10, range, (int)mean,
+	       clipped ? ", clipped" : "");
+	if (pa < st->ir_pa || range > st->ir_range) {
 		st->ir_lowered_ms = now;
 	}
 	st->ir_pa = pa;
+	st->ir_range = range;
+	update_contact_threshold(st);
 
 	/* A step in the light level: the estimators start again, as after any gap. */
 	heart_rate_init();
@@ -715,8 +765,10 @@ static void poll_heart_rate(struct max30101_sample *samples, int max, struct rat
 		}
 		spo2_sensor_gap();
 		raw_gap();
-		/* The restore wrote back the devicetree IR current. */
+		/* The restore wrote back the devicetree IR current and ADC range. */
 		st->ir_pa = st->ir_pa_default;
+		st->ir_range = st->ir_range_default;
+		update_contact_threshold(st);
 		st->last_sample_ms = k_uptime_get();
 		contact->on = false;
 		contact->count = 0;
@@ -743,7 +795,7 @@ static void poll_heart_rate(struct max30101_sample *samples, int max, struct rat
 	for (int i = 0; i < count; i++) {
 		struct hr_estimate hr;
 
-		if (contact_update(contact, samples[i].ir)) {
+		if (contact_update(contact, samples[i].ir, st->contact_ir_min)) {
 			heart_rate_init();
 			st->have_estimate = false;
 			st->contact_since_ms = k_uptime_get();
@@ -943,6 +995,9 @@ int main(void)
 	status.last_sample_ms = k_uptime_get();
 	status.ir_pa_default = max30101_ir_current_default();
 	status.ir_pa = status.ir_pa_default;
+	status.ir_range_default = max30101_adc_range_default();
+	status.ir_range = status.ir_range_default;
+	update_contact_threshold(&status);
 	status.ir_check_ms = k_uptime_get();
 
 	for (;;) {

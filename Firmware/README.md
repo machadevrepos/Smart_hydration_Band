@@ -722,12 +722,24 @@ enclosure changes below are still what brings it back to the bare-PCB level.
 IR reached the ADC's full scale, 262143, and stayed there for minutes: no pulse
 could be measured at all, and the heart-rate filter's decaying residue was
 shown as 175 and 197 bpm with quality 100. Now a flat window gives no reading
-(under 0.5 counts RMS, in both heart-rate estimates), and the main loop lowers
-the IR LED by an eighth each second while IR clips or averages above 235k, down
-to 9.6 mA, raising it again below 110k up to the devicetree 38 mA. The status
-line shows `IR at full scale, LED lowered` and RTT a line per change; heart rate
-restarts after each one. The pulse's share of the level is unchanged, so this
-keeps the signal measurable but does not make it larger.
+(under 0.5 counts RMS, in both heart-rate estimates), and the main loop keeps IR
+between 110k and 235k once a second: above (or clipped) it undoes a finer ADC
+range, then lowers the IR LED by an eighth, down to 9.6 mA; below, it raises the
+IR LED by an eighth up to its 51 mA maximum, then halves the ADC range from
+16384 to 8192 nA (twice the counts for the same light). The status line shows
+`IR near full scale, level lowered` and RTT a line per change; heart rate
+restarts after each one.
+
+**Too little light (fully fitted enclosure, 1 Dec).** Closed up, the reflection
+was gone but so was most of the light: IR 84k at 38 mA, red only 86k at its
+51 mA maximum, and the pulse 35-66 ppm overall and 12-32 ppm at the heart rate,
+about 4 ADC counts. Heart rate locked only for moments and SpO2 never. The
+auto-level now uses the headroom there was: up to 1.3x the IR light and twice
+the ADC counts, so the pulse stands further above the sensor's own noise. The
+skin-contact threshold (`APP_CONTACT_IR_MIN`, 50k at the devicetree settings)
+scales with that gain, so a band taken off is still seen as off. This does not
+make the pulse a larger share of the light; if readings stay sparse, the light
+path (window thickness and clarity, the gap to the skin) is what limits them.
 
 What the enclosure needs, in order of effect:
 

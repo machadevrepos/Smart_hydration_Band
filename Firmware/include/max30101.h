@@ -59,6 +59,18 @@ int max30101_set_ir_current(uint8_t pa);
 uint8_t max30101_ir_current_default(void);
 
 /*
+ * Set the ADC full-scale range in nA: 2048, 4096, 8192 or 16384. Half the range
+ * doubles every sample (red and IR) for the same light. Used by the main loop's
+ * IR auto-level when the light is weak.
+ *
+ * Returns 0 on success, -EINVAL for another value, or another negative errno.
+ */
+int max30101_set_adc_range(uint16_t full_scale_na);
+
+/* The ADC range set in the devicetree (adc-rge), also restored after a sensor reset. */
+uint16_t max30101_adc_range_default(void);
+
+/*
  * Write back the settings the driver configured at start-up, empty the FIFO and
  * restart sampling. For a sensor that reset on its own and stopped sampling.
  *

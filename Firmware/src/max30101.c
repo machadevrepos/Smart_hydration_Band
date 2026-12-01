@@ -150,6 +150,40 @@ uint8_t max30101_ir_current_default(void)
 	return DT_PROP_BY_IDX(MAX30101_NODE, led_pa, 1);
 }
 
+/* SPO2_CONFIG bits 6:5, SPO2_ADC_RGE: 0 = 2048 nA, 1 = 4096, 2 = 8192, 3 = 16384. */
+#define SPO2_ADC_RGE_MASK  0x60
+#define SPO2_ADC_RGE_SHIFT 5
+
+int max30101_set_adc_range(uint16_t full_scale_na)
+{
+	uint8_t code;
+
+	switch (full_scale_na) {
+	case 2048:
+		code = 0;
+		break;
+	case 4096:
+		code = 1;
+		break;
+	case 8192:
+		code = 2;
+		break;
+	case 16384:
+		code = 3;
+		break;
+	default:
+		return -EINVAL;
+	}
+
+	return i2c_reg_update_byte_dt(&max30101_i2c, REG_SPO2_CONFIG, SPO2_ADC_RGE_MASK,
+				      (uint8_t)(code << SPO2_ADC_RGE_SHIFT));
+}
+
+uint16_t max30101_adc_range_default(void)
+{
+	return DT_PROP(MAX30101_NODE, adc_rge);
+}
+
 int max30101_read_fifo(struct max30101_sample *samples, int max, bool *lost)
 {
 	uint8_t ptr[3];
