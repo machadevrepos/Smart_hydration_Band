@@ -264,7 +264,7 @@ class Schematic:
         """Top-level wires (or other kinds) with a point at (x, y)."""
         out = []
         for k in kinds:
-            for m in re.finditer(r'\n\t\(%s\n' % k, self.s):
+            for m in re.finditer(r'\n\t\(%s[\n ]' % k, self.s):
                 st = m.start() + 1
                 en = block_end(self.s, st)
                 pts = [(float(a), float(b)) for a, b in re.findall(r'\((?:xy|at) ([-\d.]+) ([-\d.]+)', self.s[st:en])[:2]]

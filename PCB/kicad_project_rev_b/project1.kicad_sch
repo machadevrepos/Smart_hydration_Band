@@ -7442,16 +7442,6 @@
 	)
 	(wire
 		(pts
-			(xy 262.89 57.15) (xy 260.35 57.15)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "aae828e1-8ad3-4adb-a479-426f240f50f8")
-	)
-	(wire
-		(pts
 			(xy 48.26 38.1) (xy 38.1 38.1)
 		)
 		(stroke
@@ -7499,16 +7489,6 @@
 			(type default)
 		)
 		(uuid "b2e65308-e829-4452-b1eb-0136a383efa1")
-	)
-	(wire
-		(pts
-			(xy 81.28 74.93) (xy 88.9 74.93)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b3ed9e2d-6452-4850-ac25-06a273e96cdb")
 	)
 	(wire
 		(pts
@@ -7776,18 +7756,6 @@
 			(justify left bottom)
 		)
 		(uuid "1fb41b89-7a66-4df6-9e55-d409b36049ca")
-	)
-	(label "CS"
-		(at 262.89 57.15 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-				(thickness 0.254)
-				(bold yes)
-			)
-			(justify right bottom)
-		)
-		(uuid "258db7b6-79bb-4685-9af1-3f1753a4c2a5")
 	)
 	(label "BATT_MON"
 		(at 170.18 76.2 0)
@@ -8059,18 +8027,6 @@
 			(justify left bottom)
 		)
 		(uuid "d57243fc-c251-4828-9347-0e7e72ca80af")
-	)
-	(label "CS"
-		(at 81.28 74.93 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-				(thickness 0.254)
-				(bold yes)
-			)
-			(justify left bottom)
-		)
-		(uuid "e4e0ac9b-1f4d-45ac-96a3-36ebcf85aedb")
 	)
 	(label "BTN1"
 		(at 229.87 104.14 0)
@@ -11644,85 +11600,6 @@
 			(project "project1"
 				(path "/de5e28aa-f353-4c04-889d-a3f126c4eae4"
 					(reference "R7")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 119.38 72.39 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "8cb22b12-367c-4e3a-88c6-ea1a9801e5f0")
-		(property "Reference" "#PWR032"
-			(at 119.38 78.74 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 119.38 77.47 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 119.38 72.39 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 119.38 72.39 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 119.38 72.39 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "520da49b-472a-4507-acbb-6d8ff87296e0")
-		)
-		(instances
-			(project "project1"
-				(path "/de5e28aa-f353-4c04-889d-a3f126c4eae4"
-					(reference "#PWR032")
 					(unit 1)
 				)
 			)
@@ -18519,6 +18396,95 @@
 			(justify left top)
 		)
 		(uuid "a9cb76f3-bb9f-4b35-bd20-5b92e4820860")
+	)
+
+	(wire
+		(pts
+			(xy 88.9 74.93) (xy 81.28 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d64ca57d-4afa-417c-9971-041ca657082c")
+	)
+
+	(symbol
+		(lib_id "power:+3.3V")
+		(at 81.28 74.93 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(in_pos_files no)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "7c37d910-6b7f-4f02-8ec2-56cdf16eed31")
+		(property "Reference" "#PWR064"
+			(at 81.28 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3.3V"
+			(at 81.28 71.374 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 81.28 74.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 81.28 74.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0624ff48-9c54-4371-89ab-e298f6c15314")
+		)
+		(instances
+			(project "project1"
+				(path "/de5e28aa-f353-4c04-889d-a3f126c4eae4"
+					(reference "#PWR064")
+					(unit 1)
+				)
+			)
+		)
+	)
+
+	(no_connect
+		(at 260.35 57.15)
+		(uuid "ffaa6796-a89f-4f82-9e25-1d090cc3fae8")
+	)
+
+	(no_connect
+		(at 119.38 72.39)
+		(uuid "e5f185d6-5d47-4e2e-8a38-e9c21536d973")
 	)
 
 	(sheet_instances

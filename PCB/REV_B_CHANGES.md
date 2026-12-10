@@ -96,3 +96,16 @@ the schematic in the layout phase.
   SW/L1 loop short. L1 footprint is the Murata DFE201610P land pattern (same
   2.0 x 1.6 mm body); confirm against the Sunlord datasheet in layout.
 - **Firmware impact:** none for now; green-LED heart rate becomes possible.
+
+### 7. BMI270 fixed to I2C; OSDO left open (U6)
+
+- **Change:** U6 pin 12 (CSB) moved from P0.23 to +3.3V; P0.23 (U8 pin 35) is now
+  a no-connect. U6 pin 11 (OSDO) disconnected from GND (no-connect).
+- **Why:** the BMI270 chooses I2C or SPI from CSB at power-up. Rev A had CSB on
+  a GPIO with no pull-up, so the interface was undefined until the firmware drove
+  P0.23 high. OSDO is an output (OIS SPI data) and should not be tied to GND.
+- **ERC:** the OSDO output-to-GND conflict is gone (8 violations, down from 9).
+  The remaining BMI270 warning is SDO on GND, which is intended (I2C address 0x68).
+- **Layout impact:** CSB to 3.3 V instead of a GPIO trace; OSDO pad unconnected.
+- **Firmware impact:** the CSB GPIO in the board overlay (P0.23) can be removed
+  in a later firmware update; leaving it does no harm on Rev B.
