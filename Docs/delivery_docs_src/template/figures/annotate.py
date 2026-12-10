@@ -1,9 +1,14 @@
-"""Annotate the connection-guide photos. Coordinates are in original-photo pixels."""
+"""Annotate the connection-guide photos. Coordinates are in original-photo pixels.
+
+Reads the photos from source/ and writes fig1-3 next to this script.
+"""
 import math
+import os
 from PIL import Image, ImageDraw, ImageFont
 
 S = 2  # drawing scale for crisp labels
-MEDIA = 'u/word/media/'
+HERE = os.path.dirname(os.path.abspath(__file__))
+MEDIA = os.path.join(HERE, 'source') + os.sep
 BOLD = 'C:/Windows/Fonts/arialbd.ttf'
 REG = 'C:/Windows/Fonts/arial.ttf'
 RED, BLACK, BLUE, GREY, AMBER = (200, 30, 30), (25, 25, 25), (20, 80, 200), (60, 60, 60), (245, 165, 0)
@@ -69,7 +74,7 @@ callout(d, (10, 12, 320, 108), 'BATTERY +  (RED LEAD)', 'Middle terminal of swit
 callout(d, (345, 12, 667, 108), 'BATTERY -  (BLACK LEAD)', 'Pad TP2', BLACK)
 leader(d, (200, 108), (m(485, 90)[0] - 12, m(485, 90)[1] - 13), RED)
 leader(d, (470, 108), (m(586, 81)[0] - 4, m(586, 81)[1] - 15), BLACK)
-im.save('fig1_battery.png', optimize=True)
+im.save(os.path.join(HERE, 'fig1_battery.png'), optimize=True)
 
 # Figure 2: motor terminals. Full photo, white band of 80 px below.
 W, H = 764, 770
@@ -84,7 +89,7 @@ leader(d, (150, 395), m2(198, 500), RED)
 leader(d, (300, 310), m2(240, 495), BLUE)
 callout(d, (85, H + 10, 345, H + 70), 'FRONT: black side up', 'Connect here', BLACK, 20)
 callout(d, (420, H + 10, 680, H + 70), 'BACK: white side', 'Faces down', GREY, 20)
-im.save('fig2_motor.png', optimize=True)
+im.save(os.path.join(HERE, 'fig2_motor.png'), optimize=True)
 
 # Figure 3: switch OFF / ON side by side, same height, labels in a band above.
 A, B = (85, 20, 475, 285), (90, 15, 415, 235)
@@ -101,7 +106,7 @@ for k, t, col, sub in ((ka, 'OFF', RED, 'Slider towards the LED'),
     ring(d, k, 14, AMBER)
     callout(d, (k[0] - 120, 6, k[0] + 120, 74), 'SWITCH ' + t, sub, col, 21)
     leader(d, (k[0], 74), (k[0], k[1] - 17), col)
-im.save('fig3_switch.png', optimize=True)
+im.save(os.path.join(HERE, 'fig3_switch.png'), optimize=True)
 
 for f in ('fig1_battery.png', 'fig2_motor.png', 'fig3_switch.png'):
-    print(f, Image.open(f).size)
+    print(f, Image.open(os.path.join(HERE, f)).size)
