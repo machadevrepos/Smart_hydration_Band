@@ -30,3 +30,13 @@ the schematic in the layout phase.
   which was GND: a dead short across the battery. Rev A units were fixed by hand.
 - **Layout impact:** remove the GND connection to SW1 pin 3.
 - **Firmware impact:** none.
+
+### 2. Charger regulates to 4.20 V (U2)
+
+- **Change:** U2 MCP73831-5-OT (4.50 V) replaced by MCP73831-2-OT (4.20 V),
+  MCP73831T-2ACI/OT, LCSC C424093. Same SOT-23-5 package and pinout.
+- **Why:** a single-cell LiPo must be charged to 4.20 V; 4.50 V overcharges it.
+- **Layout impact:** none (part swap).
+- **Firmware impact:** none. Battery percentage is unaffected (it is read from
+  the cell voltage).
+- **Open:** R3 still 5k (200 mA); set it when the battery is chosen.
