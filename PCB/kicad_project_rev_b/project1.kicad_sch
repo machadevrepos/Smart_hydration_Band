@@ -8060,84 +8060,6 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 140.97 34.29 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "34f8372e-9d19-4230-a046-661fc7a9f59c")
-		(property "Reference" "#PWR016"
-			(at 140.97 40.64 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 140.97 39.37 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 140.97 34.29 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 140.97 34.29 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 140.97 34.29 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "823b546b-d9fc-49a8-b084-fcbc6150ccd4")
-		)
-		(instances
-			(project "project1"
-				(path "/de5e28aa-f353-4c04-889d-a3f126c4eae4"
-					(reference "#PWR016")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
 		(at 269.24 69.85 0)
 		(unit 1)
 		(body_style 1)
@@ -14936,6 +14858,11 @@
 			)
 		)
 	)
+	(no_connect
+		(at 140.97 34.29)
+		(uuid "412655dc-a990-47c8-838d-c4d5ad623d47")
+	)
+
 	(sheet_instances
 		(path "/"
 			(page "1")

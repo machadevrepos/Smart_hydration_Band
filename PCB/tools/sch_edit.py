@@ -234,6 +234,15 @@ class Schematic:
                     out.append((st, en, pts))
         return out
 
+    def symbols_at(self, x, y):
+        """References of placed symbols whose anchor is at (x, y) (power symbols sit on their pin)."""
+        out = []
+        for st, en, lib, ref in self.instances():
+            X, Y = map(float, re.search(r'\n\t\t\(at ([-\d.]+) ([-\d.]+)', self.s[st:en]).groups())
+            if abs(X - x) < 1e-3 and abs(Y - y) < 1e-3:
+                out.append(ref)
+        return out
+
     def remove_span(self, st, en):
         while self.s[en:en + 1] == '\n':
             en += 1

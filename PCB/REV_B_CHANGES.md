@@ -22,3 +22,11 @@ the schematic in the layout phase.
   It is still 5k (200 mA) from Rev A.
 
 ## Changes
+
+### 1. Power switch no longer shorts the battery (SW1)
+
+- **Change:** SW1 pin 3 disconnected from GND (no-connect).
+- **Why:** in the OFF position SW1 joined its common pin (battery +) to pin 3,
+  which was GND: a dead short across the battery. Rev A units were fixed by hand.
+- **Layout impact:** remove the GND connection to SW1 pin 3.
+- **Firmware impact:** none.
