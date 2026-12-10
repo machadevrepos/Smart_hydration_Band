@@ -51,3 +51,20 @@ the schematic in the layout phase.
   charging; the LED is off when charging is complete or USB is unplugged.
 - **Layout impact:** D3 rotated; R4's far end on VBUS instead of GND.
 - **Firmware impact:** none.
+
+### 4. USB can power the board (D5, Q2, R14; new net SYS)
+
+- **Change:** load-sharing power path (Microchip AN1149). VBUS feeds a new SYS
+  net through Schottky D5 (B5819W, LCSC C8598). The battery feeds SYS through
+  P-MOSFET Q2 (AO3401A, LCSC C15127: drain on V_bat, source on SYS, gate on VBUS).
+  R14 (100k) pulls VBUS and the gate low when USB is unplugged. SW1 now switches
+  SYS instead of V_bat.
+- **Why:** Rev A connected VBUS only to the charger, so the board could not run
+  from USB, and would not start from USB with a flat battery.
+- **How it works:** on USB, Q2 is off, the board runs from VBUS (about 4.7 V) and
+  the charger charges the battery undisturbed. Without USB, R14 holds the gate
+  low, Q2 turns on and the battery feeds SYS with only Q2's small drop.
+  Charging still works with SW1 OFF.
+- **Layout impact:** three new parts (SOD-123, SOT-23, 0402); SW1 common now on
+  SYS; the regulator input sees up to about 4.7 V on USB (AP2112 allows 6 V).
+- **Firmware impact:** none. The battery monitor still measures V_bat.

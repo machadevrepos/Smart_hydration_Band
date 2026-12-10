@@ -9,7 +9,6 @@ import re
 import uuid as _uuid
 
 STOCK = os.environ.get('KICAD_SYMBOLS', 'D:/Softwares/KiCAD/share/kicad/symbols')
-FONT = '(effects\n{t}\t(font\n{t}\t\t(size 1.27 1.27)\n{t}\t)\n{t})'
 
 
 def uid():
@@ -151,10 +150,12 @@ class Schematic:
         return lib_id
 
     # ---------- placing ----------
-    def _prop(self, name, value, x, y, hide, t='\t\t'):
+    def _prop(self, name, value, x, y, hide, t='\t\t', justify=None, angle=0):
         h = '\n%s\t(hide yes)' % t if hide else ''
-        return ('\n{t}(property "{n}" "{v}"\n{t}\t(at {x} {y} 0){h}\n{t}\t(show_name no)\n{t}\t(do_not_autoplace no)\n{t}\t'
-                + FONT + '\n{t})').format(t=t, n=name, v=value, x=fmt(x), y=fmt(y), h=h)
+        j = '\n{t}\t\t(justify %s)'.format(t=t) % justify if justify else ''
+        return ('\n{t}(property "{n}" "{v}"\n{t}\t(at {x} {y} {a}){h}\n{t}\t(show_name no)\n{t}\t(do_not_autoplace no)'
+                '\n{t}\t(effects\n{t}\t\t(font\n{t}\t\t\t(size 1.27 1.27)\n{t}\t\t){j}\n{t}\t)\n{t})').format(
+            t=t, n=name, v=value, x=fmt(x), y=fmt(y), h=h, j=j, a=fmt(angle))
 
     def lib_field_offset(self, lib_id, name, rot):
         """Sheet offset of a library field (Reference/Value) for a symbol rotated by rot."""
@@ -165,12 +166,22 @@ class Schematic:
         c, s_ = round(math.cos(r)), round(math.sin(r))
         return px * c - py * s_, -(px * s_ + py * c)
 
-    def add_symbol(self, lib_id, ref, value, x, y, rot=0, footprint='', fields=None, in_bom=True):
+    def add_symbol(self, lib_id, ref, value, x, y, rot=0, footprint='', fields=None, in_bom=True, text_at=None):
+        """text_at=((ref_dx, ref_dy), (val_dx, val_dy)) places reference/value text by hand (left-justified)."""
         pins = self.lib_pins(lib_id)
         rx, ry = self.lib_field_offset(lib_id, 'Reference', rot)
         vx, vy = self.lib_field_offset(lib_id, 'Value', rot)
-        props = self._prop('Reference', ref, x + rx, y + ry, ref.startswith('#'))
-        props += self._prop('Value', value, x + vx, y + vy, ref.startswith('#FLG'))
+        just = None
+        if len(pins) == 2 and not ref.startswith('#'):
+            r = math.radians(rot)
+            xs = {round(px * round(math.cos(r)) - py * round(math.sin(r)), 3) for px, py, _ in pins.values()}
+            if len(xs) == 1:  # vertical two-pin part: text to the right, as in Rev A
+                rx, ry, vx, vy, just = 2.54, -1.27, 2.54, 1.27, 'left'
+        if text_at:
+            (rx, ry), (vx, vy), just = text_at[0], text_at[1], 'left'
+        fa = 0 if ref.startswith('#') else (360 - rot) % 360  # keep text horizontal on rotated parts
+        props = self._prop('Reference', ref, x + rx, y + ry, ref.startswith('#'), justify=just, angle=fa)
+        props += self._prop('Value', value, x + vx, y + vy, ref.startswith('#FLG'), justify=just, angle=fa)
         props += self._prop('Footprint', footprint, x, y, True)
         props += self._prop('Datasheet', '', x, y, True)
         for k, v in (fields or {}).items():
@@ -214,6 +225,14 @@ class Schematic:
         self._append(('\t(text "{t}"\n\t\t(exclude_from_sim no)\n\t\t(at {x} {y} 0)\n\t\t(effects\n\t\t\t(font\n\t\t\t\t(size {s} {s}){b}'
                       '\n\t\t\t)\n\t\t\t(justify left top)\n\t\t)\n\t\t(uuid "{u}")\n\t)').format(
             t=text.replace('"', '\\"').replace('\n', '\\n'), x=fmt(x), y=fmt(y), s=fmt(size), b=b, u=uid()))
+
+    def add_section(self, title, x1, y1, x2, y2):
+        """Section box with a bold italic title, in the Rev A style."""
+        self._append(('\t(rectangle\n\t\t(start {} {})\n\t\t(end {} {})\n\t\t(stroke\n\t\t\t(width 0)\n\t\t\t(type default)\n\t\t)'
+                      '\n\t\t(fill\n\t\t\t(type none)\n\t\t)\n\t\t(uuid "{}")\n\t)').format(fmt(x1), fmt(y1), fmt(x2), fmt(y2), uid()))
+        self._append(('\t(text "{t}"\n\t\t(exclude_from_sim no)\n\t\t(at {x} {y} 0)\n\t\t(effects\n\t\t\t(font\n\t\t\t\t(size 1.524 1.524)'
+                      '\n\t\t\t\t(thickness 0.254)\n\t\t\t\t(bold yes)\n\t\t\t\t(italic yes)\n\t\t\t)\n\t\t)\n\t\t(uuid "{u}")\n\t)').format(
+            t=title, x=fmt((x1 + x2) / 2), y=fmt(y1 + 3.81), u=uid()))
 
     def connect(self, ref, num, net, stub=2.54, power=False):
         """Wire stub out of a pin, ending in a net label (or a power symbol)."""
