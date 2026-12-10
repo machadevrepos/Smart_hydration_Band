@@ -68,3 +68,14 @@ the schematic in the layout phase.
 - **Layout impact:** three new parts (SOD-123, SOT-23, 0402); SW1 common now on
   SYS; the regulator input sees up to about 4.7 V on USB (AP2112 allows 6 V).
 - **Firmware impact:** none. The battery monitor still measures V_bat.
+
+### 5. MAX30101 VDD on 1.8 V (U9, C9, C10; new rail +1V8)
+
+- **Change:** U5 pin 11 (VDD) moved from +3.3V to a new +1V8 rail from U9
+  AP2112K-1.8 (AP2112K-1.8TRG1, LCSC C176944), with 1 uF in and out (C9, C10,
+  LCSC C52923). EN tied to VIN.
+- **Why:** MAX30101 VDD is rated 1.7-2.0 V with a 2.2 V absolute maximum; Rev A
+  ran it at 3.3 V. The I2C lines stay on the 3.3 V pull-ups (MAX30101 SDA/SCL are
+  rated to 6 V), so no level shifting is needed.
+- **Layout impact:** one SOT-23-5 and two 0402 caps; C10 close to U5 pin 11.
+- **Firmware impact:** none.

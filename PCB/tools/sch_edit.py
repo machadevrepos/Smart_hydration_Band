@@ -217,6 +217,15 @@ class Schematic:
         self._append(('\t(label "{n}"\n\t\t(at {x} {y} {a})\n\t\t(effects\n\t\t\t(font\n\t\t\t\t(size 1.27 1.27)\n\t\t\t)'
                       '\n\t\t\t(justify {j})\n\t\t)\n\t\t(uuid "{u}")\n\t)').format(n=name, x=fmt(x), y=fmt(y), a=angle, j=just, u=uid()))
 
+    def add_junction(self, x, y):
+        self._append('\t(junction\n\t\t(at {} {})\n\t\t(diameter 0)\n\t\t(color 0 0 0 0)\n\t\t(uuid "{}")\n\t)'.format(
+            fmt(x), fmt(y), uid()))
+
+    def add_path(self, *pts):
+        """Wires through a list of points."""
+        for a, b in zip(pts, pts[1:]):
+            self.add_wire(a, b)
+
     def add_no_connect(self, x, y):
         self._append('\t(no_connect\n\t\t(at {} {})\n\t\t(uuid "{}")\n\t)'.format(fmt(x), fmt(y), uid()))
 
@@ -240,11 +249,11 @@ class Schematic:
         ex, ey = round(x + dx * stub, 4), round(y + dy * stub, 4)
         self.add_wire((x, y), (ex, ey))
         if power:
-            rot = 0
+            # Upright symbols; flip only when the stub points into the symbol's body.
             if net == 'GND':
-                rot = {(0, 1): 0, (0, -1): 180, (1, 0): 90, (-1, 0): 270}[(dx, dy)]
+                rot = 180 if (dx, dy) == (0, -1) else 0
             else:
-                rot = {(0, -1): 0, (0, 1): 180, (1, 0): 270, (-1, 0): 90}[(dx, dy)]
+                rot = 180 if (dx, dy) == (0, 1) else 0
             self.add_power(net, ex, ey, rot)
         else:
             ang = {(1, 0): 0, (0, -1): 90, (-1, 0): 180, (0, 1): 270}[(dx, dy)]
