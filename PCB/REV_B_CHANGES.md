@@ -79,3 +79,20 @@ the schematic in the layout phase.
   rated to 6 V), so no level shifting is needed.
 - **Layout impact:** one SOT-23-5 and two 0402 caps; C10 close to U5 pin 11.
 - **Firmware impact:** none.
+
+### 6. MAX30101 VLED+ on 5 V (U10, L1, C11, C12; new rails VSW, +5V)
+
+- **Change:** U5 pins 9 and 10 (VLED+) moved from +3.3V to a new +5V rail from
+  U10 TPS613222A boost (TPS613222ADBVR, LCSC C2071163: fixed 5.0 V, 6.5 uA idle,
+  no enable pin), L1 2.2 uH (Sunlord WPN201610H2R2MT, LCSC C97005), 10 uF in and
+  out (C11, C12, LCSC C19702). The boost runs from the switched rail, now
+  labelled VSW (SW1 pin 1, regulator input; same net as Rev A, newly named).
+- **Why:** VLED+ on 3.3 V cannot drive the green LED (it needs about 5 V) and
+  leaves the red/IR LEDs at the bottom of their range.
+- **Also:** the step 5 box is narrowed and renamed "1.8 V rail: MAX30101 VDD";
+  the 5 V rail has its own box below the processor block. A PWR_FLAG on the boost
+  SW node tells ERC the inductor drives it.
+- **Layout impact:** SOT-23-5, a 2016 inductor and two 0603 caps; keep the
+  SW/L1 loop short. L1 footprint is the Murata DFE201610P land pattern (same
+  2.0 x 1.6 mm body); confirm against the Sunlord datasheet in layout.
+- **Firmware impact:** none for now; green-LED heart rate becomes possible.
