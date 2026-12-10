@@ -109,3 +109,16 @@ the schematic in the layout phase.
 - **Layout impact:** CSB to 3.3 V instead of a GPIO trace; OSDO pad unconnected.
 - **Firmware impact:** the CSB GPIO in the board overlay (P0.23) can be removed
   in a later firmware update; leaving it does no harm on Rev B.
+
+### 8. MAX30101 interrupt to the processor (R15; new net PPG_INT)
+
+- **Change:** U5 pin 13 (INT, open-drain, active low) connected to P0.12
+  (U8 pin 13) through new net PPG_INT, with R15 10k pull-up to +3.3V
+  (LCSC C25744).
+- **Why:** Rev A left INT unconnected, so the firmware can only poll the sensor
+  FIFO. With INT wired, the firmware can sleep until samples are ready.
+- **Pin choice:** P0.12 is unused by the firmware and by the nRF52 DK board
+  defaults. P0.22 and P0.23 were avoided: the current firmware still drives them
+  (WS2812 SPI clock and the old BMI270 CSB).
+- **Layout impact:** one 0402 resistor and one trace to the module.
+- **Firmware impact:** none required; using the interrupt is an optional update.

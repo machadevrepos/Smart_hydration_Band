@@ -247,7 +247,8 @@ class Schematic:
         """Wire stub out of a pin, ending in a net label (or a power symbol)."""
         (x, y), (dx, dy) = self.pin(ref, num)
         ex, ey = round(x + dx * stub, 4), round(y + dy * stub, 4)
-        self.add_wire((x, y), (ex, ey))
+        if stub:
+            self.add_wire((x, y), (ex, ey))
         if power:
             # Upright symbols; flip only when the stub points into the symbol's body.
             if net == 'GND':

@@ -6789,10 +6789,6 @@
 		(uuid "22d080e7-8350-4519-89a6-7a16d76d1254")
 	)
 	(no_connect
-		(at 209.55 67.31)
-		(uuid "2ef54ad4-e58a-4ae8-89de-10764f668810")
-	)
-	(no_connect
 		(at 209.55 39.37)
 		(uuid "32b508e8-cd8e-4668-bb78-4c42b107419d")
 	)
@@ -6871,10 +6867,6 @@
 	(no_connect
 		(at 209.55 36.83)
 		(uuid "e7a15608-5f36-4760-a6a6-4224375cbebb")
-	)
-	(no_connect
-		(at 57.15 77.47)
-		(uuid "ef80dd6a-2e6b-4fd6-aba1-a087c871507c")
 	)
 	(no_connect
 		(at 260.35 74.93)
@@ -18485,6 +18477,230 @@
 	(no_connect
 		(at 119.38 72.39)
 		(uuid "e5f185d6-5d47-4e2e-8a38-e9c21536d973")
+	)
+
+	(symbol
+		(lib_id "Device:R")
+		(at 64.77 72.39 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "d14e18aa-5f09-4eae-8eb0-94c8d4a18736")
+		(property "Reference" "R15"
+			(at 67.31 71.12 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 67.31 73.66 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 64.77 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 64.77 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25744"
+			(at 64.77 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a4dc368f-81a0-4271-bd02-5b0334b47bdc")
+		)
+		(pin "2"
+			(uuid "219f9883-6cc5-4635-a31d-e08be08265e3")
+		)
+		(instances
+			(project "project1"
+				(path "/de5e28aa-f353-4c04-889d-a3f126c4eae4"
+					(reference "R15")
+					(unit 1)
+				)
+			)
+		)
+	)
+
+	(wire
+		(pts
+			(xy 57.15 77.47) (xy 64.77 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d64db394-a17c-4e56-8e8a-e96397118780")
+	)
+
+	(wire
+		(pts
+			(xy 64.77 77.47) (xy 64.77 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "98cc16b2-985b-4425-9ec4-cc30aa0eca9b")
+	)
+
+	(wire
+		(pts
+			(xy 64.77 76.2) (xy 64.77 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "47a6429f-d8ea-4d14-9b7e-ba390b087950")
+	)
+
+	(junction
+		(at 64.77 77.47)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "39e9963c-d6a2-49a1-bee1-57ec9fe6aae2")
+	)
+
+	(label "PPG_INT"
+		(at 64.77 80.01 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "4e59d947-72b5-415f-9ba2-e92cad19472f")
+	)
+
+	(symbol
+		(lib_id "power:+3.3V")
+		(at 64.77 68.58 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(in_pos_files no)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "6a88c9fe-e61c-471f-8f68-4a4f8053ab0e")
+		(property "Reference" "#PWR065"
+			(at 64.77 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3.3V"
+			(at 64.77 65.024 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 64.77 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 64.77 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c3cb70e3-bc8c-4b48-9244-5d8611743065")
+		)
+		(instances
+			(project "project1"
+				(path "/de5e28aa-f353-4c04-889d-a3f126c4eae4"
+					(reference "#PWR065")
+					(unit 1)
+				)
+			)
+		)
+	)
+
+	(wire
+		(pts
+			(xy 209.55 67.31) (xy 207.01 67.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cde1008f-590e-476a-83c3-1ea07cbe14e8")
+	)
+
+	(label "PPG_INT"
+		(at 207.01 67.31 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "1c5c60c6-0c9c-46f1-882e-339d1300f992")
 	)
 
 	(sheet_instances
