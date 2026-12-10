@@ -181,3 +181,23 @@ the schematic in the layout phase.
   through the boost. Full white is about 60 mA from +5V; the TPS613222A covers it.
 - **Layout impact:** one SOT-23-5 and one 0402 next to D4; D4 needs a +5V trace.
 - **Firmware impact:** none (same pin, same timing; U11 is non-inverting).
+
+### 13. Title block: Revision B
+
+- **Change:** the schematic gets a title block (Rev A had none): "Umbra Smart
+  Hydration Band - Main Board", rev B, 2026-12-10, with a pointer to this file
+  and the open R3 item.
+- **Netlist:** no connection changes.
+
+## Rev B schematic: final state
+
+- ERC: 8 violations, one fewer than Rev A (the BMI270 OSDO conflict is gone).
+  The rest are as in Rev A: 6 library/footprint links missing on this PC,
+  1 C_Small library mismatch, and BMI270 SDO on GND (intended, I2C address 0x68).
+- New parts: U9 AP2112K-1.8, U10 TPS613222A, U11 74AHCT1G125, Q2 AO3401A,
+  D5 B5819W, L1 2.2 uH, J3/J4 JST SH, J5 SWD (DNP), R14-R16, C9-C13.
+- Removed: TP1-TP8.
+- Still open: R3 (charge current) once the battery is chosen.
+- Next: PCB layout. The Rev B .kicad_pcb is still the Rev A layout; update it
+  from the schematic (Tools > Update PCB from Schematic) and expect the board
+  to grow.

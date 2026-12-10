@@ -4,6 +4,13 @@
 	(generator_version "10.0")
 	(uuid "de5e28aa-f353-4c04-889d-a3f126c4eae4")
 	(paper "A4")
+	(title_block
+		(title "Umbra Smart Hydration Band - Main Board")
+		(date "2026-12-10")
+		(rev "B")
+		(comment 1 "Rev B: fixes from the Rev A prototype; see PCB/REV_B_CHANGES.md")
+		(comment 2 "Open item: set R3 (charge current) when the battery is chosen")
+	)
 	(lib_symbols
 		(symbol "BMD-350-A-R:BMD-350-A-R"
 			(pin_names
