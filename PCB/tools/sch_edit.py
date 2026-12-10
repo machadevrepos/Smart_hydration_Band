@@ -166,7 +166,7 @@ class Schematic:
         c, s_ = round(math.cos(r)), round(math.sin(r))
         return px * c - py * s_, -(px * s_ + py * c)
 
-    def add_symbol(self, lib_id, ref, value, x, y, rot=0, footprint='', fields=None, in_bom=True, text_at=None):
+    def add_symbol(self, lib_id, ref, value, x, y, rot=0, footprint='', fields=None, in_bom=True, text_at=None, mirror=None):
         """text_at=((ref_dx, ref_dy), (val_dx, val_dy)) places reference/value text by hand (left-justified)."""
         pins = self.lib_pins(lib_id)
         rx, ry = self.lib_field_offset(lib_id, 'Reference', rot)
@@ -188,11 +188,12 @@ class Schematic:
             props += self._prop(k, v, x, y, True)
         pin_txt = ''.join('\n\t\t(pin "%s"\n\t\t\t(uuid "%s")\n\t\t)' % (n, uid()) for n in pins)
         yn = 'yes' if in_bom else 'no'
-        blk = ('\n\t(symbol\n\t\t(lib_id "{lib}")\n\t\t(at {x} {y} {r})\n\t\t(unit 1)\n\t\t(body_style 1)\n\t\t(exclude_from_sim no)'
+        blk = ('\n\t(symbol\n\t\t(lib_id "{lib}")\n\t\t(at {x} {y} {r}){mir}\n\t\t(unit 1)\n\t\t(body_style 1)\n\t\t(exclude_from_sim no)'
                '\n\t\t(in_bom {yn})\n\t\t(on_board {yn})\n\t\t(in_pos_files {yn})\n\t\t(dnp no)\n\t\t(fields_autoplaced yes)\n\t\t(uuid "{u}"){props}{pins}'
                '\n\t\t(instances\n\t\t\t(project "{p}"\n\t\t\t\t(path "/{root}"\n\t\t\t\t\t(reference "{ref}")\n\t\t\t\t\t(unit 1)\n\t\t\t\t)\n\t\t\t)\n\t\t)\n\t)\n'
                ).format(lib=lib_id, x=fmt(x), y=fmt(y), r=fmt(rot), yn=yn, u=uid(), props=props, pins=pin_txt,
-                        p=self.project, root=self.root, ref=ref)
+                        p=self.project, root=self.root, ref=ref,
+                        mir='\n\t\t(mirror %s)' % mirror if mirror else '')
         self._append(blk)
         return ref
 

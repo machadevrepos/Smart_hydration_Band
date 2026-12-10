@@ -136,3 +136,19 @@ the schematic in the layout phase.
 - **Layout impact:** one 0805 resistor; the motor current no longer flows
   through U3.
 - **Firmware impact:** none.
+
+### 10. Battery and motor on JST SH connectors (J3, J4)
+
+- **Change:** test points TP1/TP2 (battery) and TP7/TP8 (motor) replaced by
+  J3 "Battery" and J4 "Motor": JST SH 1.0 mm 2-pin right-angle
+  (SM02B-SRSS-TB, LCSC C160402). Pin 1 is + on both (J3: V_bat/GND;
+  J4: motor+/motor-).
+- **Why:** on Rev A the battery and motor were soldered to bare pads. The joints
+  break easily (the shipped unit lost its TP1 pad) and swapping a battery or
+  motor needs a soldering iron.
+- **Layout impact:** two connectors about 3 x 4.3 mm plus mounting tabs at the
+  board edge; route them to the enclosure's battery and motor positions.
+- **Assembly impact:** the battery and motor need JST SH plugs, wired with + on
+  pin 1. Many off-the-shelf LiPo cells use the opposite order: check before
+  plugging in.
+- **Firmware impact:** none.
