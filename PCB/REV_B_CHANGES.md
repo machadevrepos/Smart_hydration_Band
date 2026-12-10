@@ -166,3 +166,18 @@ the schematic in the layout phase.
 - **Documentation impact:** the flashing guide's connection table changes from
   TP3-TP6 to J5 pins 1-4 (same signals, same order).
 - **Firmware impact:** none.
+
+### 12. Status LED on 5 V with a data level shifter (U11, C13; new net LED_DIN)
+
+- **Change:** D4 (WS2812) VDD/VCC moved from +3.3V to +5V. Its DIN now comes from
+  U11 74AHCT1G125 (SN74AHCT1G125DBVR, LCSC C7484), powered from +5V with OE tied
+  to GND, input LED_DATA (P0.25), output new net LED_DIN. C13 100 nF 0402
+  (LCSC C1525) decouples U11.
+- **Why:** the WS2812 is rated 3.5-5.3 V; on 3.3 V it is out of spec and its blue
+  and green channels can be dim or unstable. At 5 V its data input needs
+  0.7 x VDD = 3.5 V, which 3.3 V logic cannot reach; the AHCT input switches at
+  TTL levels (2.0 V), so it reads the processor's 3.3 V signal correctly.
+- **Power note:** the WS2812 draws about 0.5-1 mA even when dark, as on Rev A, now
+  through the boost. Full white is about 60 mA from +5V; the TPS613222A covers it.
+- **Layout impact:** one SOT-23-5 and one 0402 next to D4; D4 needs a +5V trace.
+- **Firmware impact:** none (same pin, same timing; U11 is non-inverting).
