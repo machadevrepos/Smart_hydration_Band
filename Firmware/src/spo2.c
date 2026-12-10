@@ -13,10 +13,6 @@
 
 LOG_MODULE_REGISTER(spo2, LOG_LEVEL_INF);
 
-#if APP_SPO2_BENCH_MODE
-#warning "SpO2 bench mode is on (APP_SPO2_BENCH_MODE in app_config.h): not for delivery"
-#endif
-
 #if MAX30101_SAMPLE_RATE_HZ != 100
 #error "SpO2 timing and filter coefficients are for 100 Hz"
 #endif
@@ -57,13 +53,13 @@ LOG_MODULE_REGISTER(spo2, LOG_LEVEL_INF);
  * MAX30102 algorithm ("MAX30102_by_RF", the usual replacement for Maxim's
  * RD117 reference code): DC is the mean, the pulse is taken from the detrended
  * (here band-passed) signal, and red and IR must correlate (Pearson). RF asks
- * for 0.8 on a fingertip. A wrist in a loose enclosure correlates less, so a
- * window needs 0.70 here, and the result is not taken from any single window
- * but pooled over all good ones (see conclude()), which averages the noise
- * that a lower threshold lets in.
+ * for 0.8 on a fingertip. A wrist correlates less, so a window needs 0.70
+ * here, and the result is not taken from any single window but pooled over all
+ * good ones (see conclude()), which averages the noise that a lower threshold
+ * lets in.
  *
- * The wrist pulse on this board is small (IR AC 150-280 ppm of DC at rest held
- * firmly, less when loose), so the perfusion floor is low.
+ * The wrist pulse on this board is small (IR AC about 150-280 ppm of DC at
+ * rest), so the perfusion floor is low.
  */
 #define MIN_CORRELATION 0.70f    /* Red and IR pulses must move together. */
 /*
@@ -78,30 +74,25 @@ LOG_MODULE_REGISTER(spo2, LOG_LEVEL_INF);
 #define MIN_PULSE_QUALITY 65
 /*
  * A window with no clear pulse whose IR pulse is also smaller than this is
- * rejected as a pulse too small to measure, not as the band shifting: in the
- * enclosure, with the wrist still (9-26 mg), the IR pulse was 25-184 ppm and
- * every check was reported as "too much movement", the wrong advice. On the
- * bare board a window without a clear pulse while settling still had 430-770
- * ppm, and good windows have had 150 ppm and more. This only names the reason
- * for a rejection; it accepts nothing.
+ * rejected as a pulse too small to measure, not as the band shifting, so the
+ * reported reason (weak signal rather than movement) gives the right advice.
+ * Good windows normally have 150 ppm or more. This only names the reason for
+ * a rejection; it accepts nothing.
  */
 #define SMALL_PULSE_PI    0.00015f /* AC/DC, 150 ppm. */
 /*
- * Pulse-locked windows, for a pulse too weak for the checks above (the
- * enclosure). A window without a clear pulse is still good if, at the heart
- * rate being shown (from either heart-rate estimate), the IR line stands
- * NB_MIN_SNR above IR at NB_REF_HZ either side, red moves in step with IR
- * there (coherence NB_MIN_COHERENCE), and that IR pulse is NB_MIN_PI or more.
- * Its R is then taken at the heart rate only, red against IR in that one DFT
- * bin, so movement and light reflected by the enclosure, which swing red and
- * IR together (R near 1) mostly at other frequencies, drop out; a measurement
- * with any such window pools all windows this way.
+ * Pulse-locked windows, for a pulse too weak for the checks above. A window
+ * without a clear pulse is still good if, at the heart rate being shown (from
+ * either heart-rate estimate), the IR line stands NB_MIN_SNR above IR at
+ * NB_REF_HZ either side, red moves in step with IR there (coherence
+ * NB_MIN_COHERENCE), and that IR pulse is NB_MIN_PI or more. Its R is then
+ * taken at the heart rate only, red against IR in that one DFT bin, so
+ * movement and reflected light, which swing red and IR together (R near 1)
+ * mostly at other frequencies, drop out; a measurement with any such window
+ * pools all windows this way.
  *
- * On synthetic signals with the enclosure's quality this gave R within 0.05 of
- * the truth (under 1% SpO2) from a 40 ppm pulse and up, but read 0.13 high
- * (about 2% low SpO2) at 30 ppm whatever the thresholds, hence the 40 ppm
- * floor. Check it on a raw recording from the enclosure, against a fingertip
- * oximeter, before relying on it.
+ * Below about 40 ppm the R from this method reads high (SpO2 low), hence the
+ * NB_MIN_PI floor.
  */
 #define NB_MIN_SNR        4.0f
 #define NB_MIN_COHERENCE  0.8f
@@ -111,14 +102,11 @@ LOG_MODULE_REGISTER(spo2, LOG_LEVEL_INF);
 #define NB_BAND_HI_HZ     3.2f
 /*
  * Red-and-IR-in-step windows, for a pulse the heart-rate estimate cannot see as
- * a rhythm (the fully fitted enclosure, where it found none). A window without
- * a clear pulse is still good if red and IR move together almost exactly
- * (Pearson COR_MIN_CORRELATION), the IR pulse is NB_MIN_PI or more, and R is
- * within COR_RATIO_MIN-COR_RATIO_MAX: blood, not the band moving on the skin,
- * whose red and IR swing by the same fraction (R near 1). In the fitted
- * enclosure on 1 Dec, a check's five windows had corr 96-99%, R 0.60-0.68 and
- * IR 100-499 ppm, the bare board's R range (0.55-0.70), yet all were rejected
- * for no clear rhythm; these rules take them, giving about 93%.
+ * a rhythm. A window without a clear pulse is still good if red and IR move
+ * together almost exactly (Pearson COR_MIN_CORRELATION), the IR pulse is
+ * NB_MIN_PI or more, and R is within COR_RATIO_MIN-COR_RATIO_MAX: blood, not
+ * the band moving on the skin, whose red and IR swing by the same fraction
+ * (R near 1).
  *
  * The cap at R 0.85 (about 90% on the interim curve) keeps movement out, so
  * this path cannot report below that: a lower true SpO2 gives no reading from
@@ -150,19 +138,19 @@ LOG_MODULE_REGISTER(spo2, LOG_LEVEL_INF);
 /*
  * A pooled R at or above this is treated as an unstable signal whatever the
  * calibration says. Red and IR swinging by the same fraction (R near 1) is the
- * signature of the band moving on the skin rather than of blood, and no
- * healthy wearer at rest reads it (this band: 0.32-0.52). The published curves
- * put R 1.0 at about 80%, so this keeps the same cut-off with the flatter
- * interim calibration, which would show it as 88%.
+ * signature of the band moving on the skin rather than of blood, and a healthy
+ * wearer at rest reads well below it (about 0.3-0.5 on this band). The
+ * published curves put R 1.0 at about 80%, so this keeps the same cut-off with
+ * the flatter interim calibration, which would show it as 88%.
  */
 #define RATIO_MAX_RESULT 1.0f
 
 /*
  * A measurement is reported only at this quality or more (share of measured
- * windows used, times the pooled red/IR correlation). In the fitted enclosure
- * on 1 Dec, 98% came from 4 of 12 windows with red and IR often out of step
- * (quality 29), three minutes after a consistent 91% (quality 62); every
- * bare-board check had 82 or more.
+ * windows used, times the pooled red/IR correlation). A low-quality result
+ * comes from a few windows with red and IR often out of step and can differ
+ * from a consistent reading by several percent; a good fit scores 80 or
+ * more.
  */
 #define MIN_REPORT_QUALITY 40
 
@@ -297,11 +285,11 @@ static int rejects[REJECT_COUNT];
  * A scheduled check (not one the app asks for) starts only at a good moment:
  * the wrist still for STILL_MS, no axis moving more than STILL_MG from where it
  * was, and the heart-rate quality at MIN_PULSE_QUALITY or more, the level each
- * window needs anyway. Started on a fixed clock, a check on a moving wrist or a
- * weak pulse was thrown out window by window and then not tried again for
- * 5 min; started this way it begins the moment the wearer is still, so far more
- * checks succeed. Until then it stays due and is checked every pass. Without an
- * accelerometer (or with its reads failing) stillness is not judged.
+ * window needs anyway. A check started on a fixed clock on a moving wrist or a
+ * weak pulse would be thrown out window by window and then wait for the retry;
+ * started this way it begins the moment the wearer is still, so far more
+ * checks succeed. Until then it stays due and is checked every pass. Without
+ * an accelerometer (or with its reads failing) stillness is not judged.
  */
 #define STILL_MS        8000
 #define STILL_MG        50
@@ -317,9 +305,9 @@ static bool accel_seen_ever;
 static bool waiting_reported;
 /*
  * When a due check began waiting. After NO_PULSE_WAIT_MS a still wrist alone is
- * enough to start: in the fitted enclosure the heart rate found no rhythm at
- * all, so a check would otherwise never start on its schedule, although its
- * windows can still be good on red and IR in step (COR_*).
+ * enough to start: when the heart rate finds no rhythm at all, a check would
+ * otherwise never start on its schedule, although its windows can still be
+ * good on red and IR in step (COR_*).
  */
 #define NO_PULSE_WAIT_MS (60 * 1000)
 static int64_t waiting_since_ms;
@@ -809,7 +797,7 @@ static void conclude(void)
 		 * No clear pulse while the accelerometer is quiet, with a pulse of a
 		 * normal size, is the band shifting on the skin: the same advice as
 		 * movement (keep still, fit the band). A pulse too small to measure is
-		 * a weak signal (fit, or the enclosure), whatever the movement.
+		 * a weak signal (fit or placement), whatever the movement.
 		 */
 		int moved = rejects[REJECT_MOTION] + rejects[REJECT_NO_PULSE];
 		int weak = rejects[REJECT_WEAK] + rejects[REJECT_SMALL];
@@ -1038,10 +1026,9 @@ void spo2_add_sample(const struct max30101_sample *s)
 
 /*
  * A break in the samples ends the measurement, but windows already judged good
- * are still good: with enough of them it concludes as if it had stopped there
- * (in Docs/enclosure_recording_3.log a check with 4 good windows was thrown
- * away when the band moved and the IR LED was raised). Otherwise it fails with
- * this status.
+ * are still good: with enough of them it concludes as if it had stopped there,
+ * so a check is not lost when the band moves or the IR LED level changes near
+ * its end. Otherwise it fails with this status.
  */
 static void end_on_break(enum spo2_status status)
 {

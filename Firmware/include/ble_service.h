@@ -7,7 +7,7 @@
 /*
  * BLE link to the phone app. No pairing: the app finds the band by its advertised
  * name. The band works the same with or without a connection. The services and
- * their formats are documented in the README.
+ * their formats are documented in docs/BLE_INTERFACE.md.
  */
 
 struct ble_telemetry {

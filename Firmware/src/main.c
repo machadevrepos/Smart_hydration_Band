@@ -27,9 +27,9 @@ BUILD_ASSERT(HR_SAMPLE_RATE_HZ == MAX30101_SAMPLE_RATE_HZ,
 
 /*
  * The MAX30101 sample clock is its own oscillator and can be several percent
- * off 100 Hz (about +5% on the first board), which would scale every bpm by
- * the same error. Count samples against the nRF clock (calibrated LF clock)
- * and pass the measured rate to the estimator.
+ * off 100 Hz, which would scale every bpm by the same error. Count samples
+ * against the nRF clock (calibrated LF clock) and pass the measured rate to
+ * the estimator.
  */
 #define RATE_PERIOD_MS 10000
 #define RATE_MIN_HZ 80.0f
@@ -279,10 +279,9 @@ static void check_low_battery(struct hr_status *st, int32_t millivolts)
 
 /*
  * The first shown percentage would come from one reading, and one bad reading
- * then shows for minutes, since the gauge moves 1% at a time: after a reset in
- * Docs/enclosure_recording.log the first was 3277 mV (0%) against about 4.0 V
- * from then on. So the first is the median of BATTERY_FIRST_READS readings,
- * BATTERY_FIRST_GAP_MS apart (80 ms, well inside the sensor FIFO's 320 ms).
+ * would then show for minutes, since the gauge moves 1% at a time. So the
+ * first is the median of BATTERY_FIRST_READS readings, BATTERY_FIRST_GAP_MS
+ * apart (80 ms, well inside the sensor FIFO's 320 ms).
  */
 #define BATTERY_FIRST_READS  5
 #define BATTERY_FIRST_GAP_MS 20
@@ -554,23 +553,22 @@ static void rate_meter_update(struct rate_meter *m, int count)
 }
 
 /*
- * IR LED auto-level. In the enclosure, LED light reflected by the enclosure
- * pushed IR to the ADC's full scale (262143) and kept it there, leaving no
- * pulse at all (Docs/enclosure_recording.log; 236-247k in an earlier fit). Once
- * a second, on the skin: if any IR sample was clipped, or the mean is above
- * IR_LEVEL_HIGH, a finer ADC range is undone first, then the IR current drops by
- * an eighth, down to IR_PA_MIN. Below IR_LEVEL_LOW the current rises by an
- * eighth up to IR_PA_MAX, then the ADC range halves to IR_RANGE_MIN (twice the
- * counts for the same light). The fully fitted enclosure gave only 84k at the
- * devicetree 38 mA with a 4-count pulse (RTT log of 1 Dec, fitted), so a weak
- * signal gets all the light and ADC resolution there is; 2 x IR_LEVEL_LOW is
+ * IR LED auto-level, so the IR level stays inside the ADC range whatever the
+ * fit. Light reflected inside an enclosure can drive IR to full scale (262143),
+ * leaving no pulse to measure; a closed-up enclosure can instead leave too
+ * little light. Once a second, on the skin: if any IR sample was clipped, or
+ * the mean is above IR_LEVEL_HIGH, a finer ADC range is undone first, then the
+ * IR current drops by an eighth, down to IR_PA_MIN. Below IR_LEVEL_LOW the
+ * current rises by an eighth up to IR_PA_MAX, then the ADC range halves to
+ * IR_RANGE_MIN (twice the counts for the same light). 2 x IR_LEVEL_LOW is
  * under IR_LEVEL_HIGH, so a range step cannot flip straight back. The skin-
  * contact threshold scales with the gain (update_contact_threshold()). More
  * light raises the pulse with it, so its share of the level is kept, but the
- * pulse stands further above the sensor's own noise. Each change restarts heart rate and ends an SpO2
- * measurement in progress, like any break in the signal; with the wide band
- * between the two limits that happens only while finding the level.
- * The limits are with the other timings at the top of this file.
+ * pulse stands further above the sensor's own noise. Each change restarts
+ * heart rate and ends an SpO2 measurement in progress, like any break in the
+ * signal; with the wide band between the two limits that happens only while
+ * finding the level. The limits are with the other timings at the top of this
+ * file.
  */
 
 /*
@@ -661,55 +659,6 @@ static void ir_level_check(struct hr_status *st, struct contact *contact)
 	spo2_signal_changed();
 }
 
-#if APP_RAW_STREAM
-#warning "APP_RAW_STREAM is on (include/app_config.h): a recording build, not for delivery"
-
-/* Running sample number, so samples RTT dropped show as a jump. */
-static uint32_t raw_sample_number;
-
-/* A break in the sample stream: the next samples are not evenly spaced with these. */
-static void raw_gap(void)
-{
-	printk("R,GAP\n");
-}
-
-/*
- * One line per sample: R,<number>,<ir>,<red>,<ax>,<ay>,<az>. The acceleration
- * is read once per FIFO drain (every APP_POLL_INTERVAL_MS) and repeated on that
- * drain's samples; its fields are empty if the BMI270 is not working.
- */
-static void raw_samples(const struct max30101_sample *samples, int count,
-			const struct hr_status *st)
-{
-	int16_t accel[3];
-	bool accel_ok = st->steps_ok && step_counter_read_accel(accel) == 0;
-
-	for (int i = 0; i < count; i++) {
-		if (accel_ok) {
-			printk("R,%u,%d,%d,%d,%d,%d\n", (unsigned int)raw_sample_number,
-			       (int)samples[i].ir, (int)samples[i].red, accel[0], accel[1],
-			       accel[2]);
-		} else {
-			printk("R,%u,%d,%d,,,\n", (unsigned int)raw_sample_number,
-			       (int)samples[i].ir, (int)samples[i].red);
-		}
-		raw_sample_number++;
-	}
-}
-#else
-static inline void raw_gap(void)
-{
-}
-
-static inline void raw_samples(const struct max30101_sample *samples, int count,
-			       const struct hr_status *st)
-{
-	ARG_UNUSED(samples);
-	ARG_UNUSED(count);
-	ARG_UNUSED(st);
-}
-#endif
-
 /*
  * Drain the MAX30101 FIFO and feed the estimator. A failed read only pauses
  * heart rate: it must never keep the main loop from the button and reminders.
@@ -727,7 +676,6 @@ static void poll_heart_rate(struct max30101_sample *samples, int max, struct rat
 		}
 		st->read_errors++;
 		spo2_sensor_gap();
-		raw_gap();
 
 		/*
 		 * No samples, so no reading: drop it rather than send a stale one.
@@ -744,7 +692,6 @@ static void poll_heart_rate(struct max30101_sample *samples, int max, struct rat
 		st->read_errors = 0;
 		st->last_sample_ms = k_uptime_get();
 		rate_meter_restart(rate);
-		raw_gap();
 		/* Samples from before the gap are not evenly spaced with the rest. */
 		return;
 	}
@@ -764,7 +711,6 @@ static void poll_heart_rate(struct max30101_sample *samples, int max, struct rat
 			LOG_WRN("MAX30101 stopped sampling, settings restored (%d)", ret);
 		}
 		spo2_sensor_gap();
-		raw_gap();
 		/* The restore wrote back the devicetree IR current and ADC range. */
 		st->ir_pa = st->ir_pa_default;
 		st->ir_range = st->ir_range_default;
@@ -781,7 +727,6 @@ static void poll_heart_rate(struct max30101_sample *samples, int max, struct rat
 	if (lost) {
 		LOG_WRN("MAX30101 FIFO overflow, samples lost");
 		spo2_sensor_gap();
-		raw_gap();
 		heart_rate_init();
 		st->have_estimate = false;
 		st->contact_since_ms = k_uptime_get();
@@ -790,7 +735,6 @@ static void poll_heart_rate(struct max30101_sample *samples, int max, struct rat
 		rate_meter_update(rate, count);
 	}
 
-	raw_samples(samples, count, st);
 
 	for (int i = 0; i < count; i++) {
 		struct hr_estimate hr;
@@ -964,19 +908,9 @@ int main(void)
 	print_header();
 
 	printk("  last reset: %s\n", watchdog_reset_cause());
-	if (APP_RAW_STREAM) {
-		/* Firmware/tools/raw_analyze.py reads the R lines. */
-		printk("  RAW STREAM: R,sample,ir,red,ax,ay,az at %d Hz, accel %d per g, "
-		       "not for delivery\n",
-		       MAX30101_SAMPLE_RATE_HZ, STEP_COUNTER_ACCEL_PER_G);
-	}
-	if (APP_SPO2_BENCH_MODE) {
-		printk("  SpO2 BENCH MODE: measuring back to back, not for delivery\n");
-	} else {
-		/* So a quiet first two minutes is not taken for a fault. */
-		printk("  SpO2: first check at %02d:%02d once worn, then every %d min\n",
-		       APP_SPO2_FIRST_S / 60, APP_SPO2_FIRST_S % 60, APP_SPO2_INTERVAL_S / 60);
-	}
+	/* So a quiet first two minutes is not taken for a fault. */
+	printk("  SpO2: first check at %02d:%02d once worn, then every %d min\n",
+	       APP_SPO2_FIRST_S / 60, APP_SPO2_FIRST_S % 60, APP_SPO2_INTERVAL_S / 60);
 	printk("  time of day: %s\n", clock_known ? "kept through the reset"
 						 : "not set, no quiet hours until the app sets it");
 	if (wdt_ret < 0) {

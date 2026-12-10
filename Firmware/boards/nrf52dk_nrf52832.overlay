@@ -50,10 +50,9 @@
 		/* [red IR green], 0.2 mA/LSB: red off, IR ~38 mA. */
 		led-pa = [00 C0 00];
 		/*
-		 * 400 Hz averaged 4 to 1 on the chip: 100 samples a second as before,
-		 * each the mean of four LED pulses, so about half the noise. In the
-		 * enclosure the wrist pulse was 25-35 ppm of the light level against
-		 * 150-280 ppm on the bare board, close to the sensor's own noise. The
+		 * 400 Hz averaged 4 to 1 on the chip: 100 samples a second, each the mean
+		 * of four LED pulses, so about half the noise, which matters because the
+		 * wrist pulse is only tens to a few hundred ppm of the light level. The
 		 * LEDs pulse four times as often (IR about 6 mA average instead of 1.6
 		 * mA). 400 Hz is the most the 411 us pulse width allows with two LED
 		 * slots; smp-sr 200 with smp-ave 2 is the half-way setting.

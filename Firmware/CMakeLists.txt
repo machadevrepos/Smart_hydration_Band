@@ -1,22 +1,7 @@
 cmake_minimum_required(VERSION 3.20.0)
 
-# Raw recording build (README, "Raw recordings"): add -- -DAPP_RAW_STREAM=1 to
-# west build. It switches APP_RAW_STREAM on and adds raw.conf for the larger
-# log and RTT buffers. Off by default; build pristine (-p always) to go back.
-if(APP_RAW_STREAM)
-  list(APPEND EXTRA_CONF_FILE ${CMAKE_CURRENT_LIST_DIR}/raw.conf)
-endif()
-
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(smart_hydration_band)
-
-if(APP_RAW_STREAM)
-  target_compile_definitions(app PRIVATE APP_RAW_STREAM=1)
-endif()
-# Test builds only: -DAPP_SPO2_BENCH_MODE=1 (include/app_config.h).
-if(APP_SPO2_BENCH_MODE)
-  target_compile_definitions(app PRIVATE APP_SPO2_BENCH_MODE=1)
-endif()
 
 target_include_directories(app PRIVATE
   include

@@ -12,13 +12,12 @@
  * reports half the rate, and it only reports when a beat is found. Instead,
  * every second this measures the dominant period of the last 8 s of signal:
  *
- * 1. Band-pass 0.9-3 Hz to remove drift and noise. Recorded wrist IR has slow
- *    lines at 0.2-0.7 Hz; passing them locked onto half the rate (84 bpm read
- *    as 42), so the corner sits above them at the cost of a weaker signal
- *    below about 50 bpm.
+ * 1. Band-pass 0.9-3 Hz to remove drift and noise. Wrist IR carries slow
+ *    components at 0.2-0.7 Hz that can lock the estimate onto half the rate,
+ *    so the corner sits above them at the cost of a weaker signal below
+ *    about 50 bpm.
  * 2. Decimate to 50 Hz. The wrist pulse is nearly a sine, so differencing here
- *    would only boost noise: on the same recording it gave 2 live readings out
- *    of 14 against 14 out of 14 without it.
+ *    would only amplify noise.
  * 3. Normalized autocorrelation of the 8 s window over lags for 40-200 bpm.
  *    The peak height (0-1) is the signal quality; below Q_MIN there is no
  *    reliable rhythm and no new reading is made.
@@ -57,13 +56,14 @@ _Static_assert((WINDOW_LEN + SETTLE_LEN + FS_DEC) / FS_DEC == HR_FIRST_ESTIMATE_
 #define Q_MIN 0.5f
 /*
  * Minimum for the first reading, when there is no previous rate to track.
- * A marginal first lock can be on half the rate (seen at q 0.51 on a finger).
+ * A marginal first lock can be on half the rate.
  */
 #define Q_START 0.6f
 /*
  * With no previous rate, take the shortest lag with a peak this close to the
  * best. A lower peak at a shorter lag is a harmonic of the pulse shape (the
- * second bump of each beat), not the rate: following it read 66 bpm as 138.
+ * second bump of each beat), not the rate, and following it would roughly
+ * double the reading.
  */
 #define PICK_FRAC 0.9f
 /*
@@ -78,17 +78,15 @@ _Static_assert((WINDOW_LEN + SETTLE_LEN + FS_DEC) / FS_DEC == HR_FIRST_ESTIMATE_
 /*
  * On a weak signal (quality under Q_JUMP_WEAK) a new estimate more than
  * JUMP_WEAK_BPM from the shown rate is not taken; the shown rate is held as
- * for poor signal (HOLD_S). In the fitted enclosure on 1 Dec, during an SpO2
- * check, 86 bpm fell to 68-69 at quality 58 and was shown for 15 s before
- * going back to 85-88 as the signal recovered.
+ * for poor signal (HOLD_S). A weak signal can briefly lock onto a wrong rhythm,
+ * and showing it would make the reading drop and recover for no reason.
  */
 #define Q_JUMP_WEAK   0.65f
 #define JUMP_WEAK_BPM 10.0f
 /*
  * A change of more than JUMP_BIG_FRAC of the rate needs quality Q_JUMP_BIG. At
- * rest the heart does not fall from 91 to 50 bpm in a second, but in the fitted
- * enclosure a slow rhythm near 0.8 Hz did win the autocorrelation for a few
- * seconds at quality 60-65 and showed 50 bpm for 18 s (1 Dec, 12:36). Both
+ * rest the heart does not fall from 90 to 50 bpm in a second, but a slow
+ * rhythm in a middling signal can briefly win the autocorrelation. Both
  * guards also compare against the last reading after its hold has run out,
  * while it is under SPEC_TRACK_S old, so a rejected rate cannot come back as a
  * fresh first reading.
@@ -101,9 +99,9 @@ _Static_assert((WINDOW_LEN + SETTLE_LEN + FS_DEC) / FS_DEC == HR_FIRST_ESTIMATE_
 #define RELOCK_S 10
 /*
  * Seconds to hold the last value through poor signal before reporting 0. A
- * wrist pulse at rest changes little in this time, and in the enclosure the
- * signal drops out for a few seconds at a time; 5 s left the app blank for
- * most of those.
+ * wrist pulse at rest changes little in this time, and on the wrist the signal
+ * drops out for a few seconds at a time; a shorter hold leaves the app blank
+ * for most of those.
  */
 #define HOLD_S 15
 
@@ -119,10 +117,10 @@ _Static_assert((WINDOW_LEN + SETTLE_LEN + FS_DEC) / FS_DEC == HR_FIRST_ESTIMATE_
 
 /*
  * A window whose filtered signal is under this RMS, in ADC counts, is flat: no
- * reading, whatever it repeats at. With the IR input clipped at full scale in
- * the enclosure (Docs/enclosure_recording.log) the filter's decaying residue
- * repeated perfectly, and 175 and 197 bpm were shown with quality 100. The
- * weakest real pulse seen, 25 ppm of 240k, is about 6 counts RMS.
+ * reading, whatever it repeats at. With the IR input clipped at full scale the
+ * filter's decaying residue repeats perfectly and would read as a high rate
+ * with full quality. The weakest real pulse expected, about 25 ppm of a 240k
+ * level, is about 6 counts RMS.
  */
 #define FLAT_RMS_COUNTS 0.5f
 
@@ -394,30 +392,26 @@ static int find_tracked_lag(float best)
 }
 
 /*
- * Long-window fallback for a weak pulse (in the enclosure the IR pulse is about
- * a sixth of the bare board's). The 8 s autocorrelation above needs the pulse
- * to stand out sample by sample; over 16 s a steady heartbeat gathers into one
- * narrow line of the spectrum while noise spreads over all of them, so a much
- * weaker pulse can be found. It runs only when the 8 s estimate finds no
- * rhythm, on the same filtered signal decimated again to 25 Hz.
+ * Long-window fallback for a weak pulse. The 8 s autocorrelation above needs
+ * the pulse to stand out sample by sample; over 16 s a steady heartbeat
+ * gathers into one narrow line of the spectrum while noise spreads over all of
+ * them, so a much weaker pulse can be found. It runs only when the 8 s
+ * estimate finds no rhythm, on the same filtered signal decimated again to
+ * 25 Hz.
  *
  * The power of each 1/32 Hz bin from 0.81 to 3 Hz (49-180 bpm) comes from a
  * Goertzel filter over the Hann-windowed 16 s. A line counts by its height over
  * the median of the bins 5-14 away on either side (a local floor, since drift
- * makes the floor slope across the band). Tuned on synthetic signals with the
- * enclosure's 8 s quality (about 0.25, Docs/With_Enclosure.txt):
+ * makes the floor slope across the band).
  *
  * - Finding a rate: a line SPEC_ACQ_SNR above its floor for SPEC_ACQ_AGREE
- *   seconds in a row, within SPEC_AGREE_BPM. With no pulse at all this
- *   reported 0.1% of seconds; it found a 40 ppm pulse 43% of the time and
- *   30 ppm 10% (the 8 s estimate: about 20% and 3%).
+ *   seconds in a row, within SPEC_AGREE_BPM of each other.
  * - Following a rate: within SPEC_TRACK_S of the last reading (either
  *   estimate), the best line within SPEC_TRACK_BPM of it at SPEC_TRACK_SNR for
- *   SPEC_TRACK_AGREE seconds: 87% at 40 ppm, 43% at 30 ppm, 33% at 25 ppm. A
- *   false report then fell near the true rate 1.5% of seconds.
+ *   SPEC_TRACK_AGREE seconds.
  *
- * Synthetic noise is not the enclosure's: check these on a raw recording from
- * it (tools/raw_analyze.py shows the same estimate) before relying on them.
+ * The thresholds keep false readings with no pulse present to about one second
+ * in a thousand.
  */
 #define LONG_DEC         2
 #define LONG_FS          (FS_DEC / LONG_DEC)

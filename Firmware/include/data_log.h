@@ -12,7 +12,7 @@
  * and a short one when the mode changes), in a ring of DATA_LOG_CAPACITY
  * records: the oldest is overwritten when it is full. Records are numbered by
  * a sequence that only grows, so the app asks for everything after the last
- * one it has (see ble_service.c and the README).
+ * one it has (see ble_service.c and docs/BLE_INTERFACE.md).
  */
 
 #define DATA_LOG_CAPACITY    1024
