@@ -122,3 +122,17 @@ the schematic in the layout phase.
   (WS2812 SPI clock and the old BMI270 CSB).
 - **Layout impact:** one 0402 resistor and one trace to the module.
 - **Firmware impact:** none required; using the interrupt is an optional update.
+
+### 9. Vibration motor supplied from VSW through R16
+
+- **Change:** motor+ (TP7) and the flyback diode D1 cathode moved from +3.3V to
+  VSW through new R16 18 ohm 0805 (Yageo RC0805FR-0718RL, LCSC C137583).
+- **Why:** on Rev A every buzz loaded the processor's 3.3 V rail. VSW is the
+  battery side of the regulator. The firmware switches the motor fully on (no
+  PWM) and VSW reaches 4.2 V on battery and about 4.7 V on USB, while the coin
+  motor is rated about 3 V; R16 keeps it near its rating (about 75 mA).
+- **Trade-off:** the buzz is somewhat weaker on a nearly empty battery.
+  If the firmware later uses PWM scaled by battery voltage, R16 can be 0 ohm.
+- **Layout impact:** one 0805 resistor; the motor current no longer flows
+  through U3.
+- **Firmware impact:** none.
