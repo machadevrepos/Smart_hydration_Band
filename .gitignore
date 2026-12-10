@@ -28,3 +28,6 @@ Docs/umbra-main/
 
 # Office lock files (present while a document is open)
 ~$*
+PCB/kicad_project_rev_b/.history/
+PCB/kicad_project_rev_b/*-backups/
+__pycache__/
