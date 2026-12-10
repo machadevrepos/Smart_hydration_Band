@@ -156,11 +156,21 @@ class Schematic:
         return ('\n{t}(property "{n}" "{v}"\n{t}\t(at {x} {y} 0){h}\n{t}\t(show_name no)\n{t}\t(do_not_autoplace no)\n{t}\t'
                 + FONT + '\n{t})').format(t=t, n=name, v=value, x=fmt(x), y=fmt(y), h=h)
 
+    def lib_field_offset(self, lib_id, name, rot):
+        """Sheet offset of a library field (Reference/Value) for a symbol rotated by rot."""
+        blk = self.lib_symbol(lib_id)
+        m = re.search(r'\(property "%s" "[^"]*"\s*\(at ([-\d.]+) ([-\d.]+)' % name, blk)
+        px, py = (float(m.group(1)), float(m.group(2))) if m else (0.0, 3.81 if name == 'Reference' else -3.81)
+        r = math.radians(rot)
+        c, s_ = round(math.cos(r)), round(math.sin(r))
+        return px * c - py * s_, -(px * s_ + py * c)
+
     def add_symbol(self, lib_id, ref, value, x, y, rot=0, footprint='', fields=None, in_bom=True):
         pins = self.lib_pins(lib_id)
-        hide_ref = ref.startswith('#')
-        props = self._prop('Reference', ref, x, y - 3.81, hide_ref)
-        props += self._prop('Value', value, x, y + 3.81, hide_ref)
+        rx, ry = self.lib_field_offset(lib_id, 'Reference', rot)
+        vx, vy = self.lib_field_offset(lib_id, 'Value', rot)
+        props = self._prop('Reference', ref, x + rx, y + ry, ref.startswith('#'))
+        props += self._prop('Value', value, x + vx, y + vy, ref.startswith('#FLG'))
         props += self._prop('Footprint', footprint, x, y, True)
         props += self._prop('Datasheet', '', x, y, True)
         for k, v in (fields or {}).items():

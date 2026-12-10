@@ -40,3 +40,14 @@ the schematic in the layout phase.
 - **Firmware impact:** none. Battery percentage is unaffected (it is read from
   the cell voltage).
 - **Open:** R3 still 5k (200 mA); set it when the battery is chosen.
+
+### 3. Charge LED lights while charging (D3, R4)
+
+- **Change:** D3 reversed and R4 moved from GND to VBUS:
+  VBUS -> R4 (1k) -> D3 -> U2 STAT.
+- **Why:** STAT is low while charging and high when complete. Rev A drove the LED
+  from STAT to GND, so it lit only after charging finished, and stayed dark while
+  a battery was charging. STAT now sinks the LED current (about 2.5 mA) while
+  charging; the LED is off when charging is complete or USB is unplugged.
+- **Layout impact:** D3 rotated; R4's far end on VBUS instead of GND.
+- **Firmware impact:** none.
