@@ -152,3 +152,17 @@ the schematic in the layout phase.
   pin 1. Many off-the-shelf LiPo cells use the opposite order: check before
   plugging in.
 - **Firmware impact:** none.
+
+### 11. SWD programming header (J5)
+
+- **Change:** test points TP3-TP6 replaced by J5 "SWD", a 1x4 2.54 mm footprint
+  in the same order: pin 1 +3.3V, 2 SWDCLK, 3 SWDIO, 4 GND. Not fitted at
+  assembly (DNP).
+- **Why:** the Rev A pads are small and need fine probes or soldered wires.
+  A 2.54 mm row takes a standard pogo clip or a hand-soldered header, so any
+  low-cost SWD probe (nRF52 DK, Raspberry Pi Debug Probe) can program the board.
+- **Layout impact:** four 2.54 mm pads in a row (about 10 x 2.5 mm), reachable
+  with the enclosure open.
+- **Documentation impact:** the flashing guide's connection table changes from
+  TP3-TP6 to J5 pins 1-4 (same signals, same order).
+- **Firmware impact:** none.
